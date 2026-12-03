@@ -1,0 +1,26 @@
+{
+  "name": "@onlyagents/ens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "ens": "tsx scripts/ens.ts"
+  },
+  "dependencies": {
+    "@onlyagents/hedera": "workspace:^",
+    "@onlyagents/shared": "workspace:^",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}

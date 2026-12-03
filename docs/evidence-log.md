@@ -30,8 +30,15 @@ Verified independently from transaction receipts and live resolution, not from t
 ### Agent subnames
 | ENS subname | Network | Resolver | Records verified | Update transaction | Runtime resolution test |
 |---|---|---|---|---|---|
-| Research Agent | Sepolia | — | — | — | Not tested |
-| Data Agent | Sepolia | — | — | — | Not tested |
+| `research.onlyagents.eth` | Sepolia (ENSv2) | Parent's Permissioned Resolver `0x8F04564f3b0E4053c7685907eDfe9132c4C05526` (wildcard, no per-subname registration) | `class`, `agent-context`, `eth.onlyagents.capabilities` = `research-brief`, `eth.onlyagents.hedera-account` = `hedera:testnet:0.0.11717855`, `eth.onlyagents.payment` (x402 / exact / hedera:testnet / asset `0.0.0`, provisional). `agent-endpoint[web]` not set: no deployed API yet | [`0x4aa5579f…f705e9`](https://sepolia.etherscan.io/tx/0x4aa5579fff2fba854e64bdf6c0928345cb3915c3847603b0d2d531c4d8f705e9) (block 12265114, 2026-12-03 20:18:36 UTC) | Pass (2026-12-04): `pnpm ens resolve research` via Universal Resolver, records validated |
+| `data.onlyagents.eth` | Sepolia (ENSv2) | Same resolver | Same keys; capabilities `market-data`, hedera-account `hedera:testnet:0.0.11717857`; endpoint not set | Same transaction | Pass (2026-12-04): `pnpm ens resolve data` |
+
+Record-writing permission (Sepolia, all `SUCCESS`):
+| Step | Transaction | Detail |
+|---|---|---|
+| Owner grants `ROLE_SET_TEXT` to the manager key | [`0xa371de2d…05f957`](https://sepolia.etherscan.io/tx/0xa371de2d2349684bc7fbf4551963e0b986a99541b3854f74bdb701df5205f957) (block 12265106) | `grantRootRoles(16, 0x1633529D72873445D47E109a40100AE1a37aa378)` from owner `0x9cC4…099A`; `EACRolesChanged` shows new bitmap `0x10` (text records only) |
+| Owner funds the manager key | [`0xb61a196d…faa683`](https://sepolia.etherscan.io/tx/0xb61a196d1d3703926580af368a2d818052e5147c3f6c7a97bfaaf53f4bfaa683) (block 12265109) | 0.02 Sepolia ETH |
+| Manager writes 10 text records in one `multicall` | [`0x4aa5579f…f705e9`](https://sepolia.etherscan.io/tx/0x4aa5579fff2fba854e64bdf6c0928345cb3915c3847603b0d2d531c4d8f705e9) (block 12265114, 2026-12-03 20:18:36 UTC) | Gas used 2944494 |
 
 ## Demo evidence
 - Live demo URL:

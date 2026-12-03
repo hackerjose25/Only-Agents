@@ -9,9 +9,8 @@
  * Private keys are read from and written to the local .env only. They are never printed.
  */
 import { randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadEnv, requireEnv } from "@onlyagents/shared";
+import { loadEnv, requireEnv, saveToEnvFile } from "@onlyagents/shared";
 import {
   assertKeyControlsAccount,
   createAccount,
@@ -34,18 +33,9 @@ const log = (line: string) => {
   console.log(line);
 };
 
-/** Set KEY=value in .env only if the key is currently empty. Never overwrites. */
-function saveToEnv(values: Record<string, string>): void {
-  let text = readFileSync(ENV_PATH, "utf8");
-  for (const [key, value] of Object.entries(values)) {
-    const line = new RegExp(`^${key}=(.*)$`, "m");
-    const match = line.exec(text);
-    if (match?.[1]?.trim())
-      throw new Error(`${key} already has a value in .env; refusing to overwrite`);
-    text = match ? text.replace(line, `${key}=${value}`) : `${text.trimEnd()}\n${key}=${value}\n`;
-  }
-  writeFileSync(ENV_PATH, text, "utf8");
-}
+const saveToEnv = (values: Record<string, string>) => {
+  saveToEnvFile(ENV_PATH, values);
+};
 
 function utcMidnightSeconds(): bigint {
   const now = new Date();

@@ -2,6 +2,16 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — M1 agent subnames and validated ENS discovery
+- Implemented: `packages/ens` (viem 2.58.8). Record builder/parser per `docs/ens-records.md` (Zod-style fail-closed validation, capability allowlist, `hedera:testnet:` prefix, x402 payment JSON); live discovery through the Universal Resolver at viem's built-in address; `setText` multicall encoding with DNS wire-format names. `saveToEnvFile` moved to `packages/shared`. `pnpm check` now builds before lint so a fresh clone lints correctly.
+- Verified on-chain before building: the parent resolver `0x8F04…5526` (ERC-1967 proxy of PermissionedResolverImpl) gave the owner and the app's smart account every role; `research.` and `data.onlyagents.eth` already resolved to it (wildcard). ABI checked against the verified implementation on Sourcify.
+- Permission model: fresh manager key, granted only `ROLE_SET_TEXT` by the owner via a local page (owner signs in MetaMask; the main wallet key never enters `.env`).
+- Chain evidence: grant `0xa371de2d…`, funding `0xb61a196d…`, records `0x4aa5579f…` (block 12265114). See evidence log.
+- Issue found and fixed: the first readback hit a public RPC node behind the write block and reported a false mismatch; readback is now pinned to the receipt's block.
+- Tests: 64 total (16 new).
+- Limitations: `agent-endpoint[web]` not set until the agent APIs are deployed, so hiring fails closed for now; payment asset `0.0.0` provisional until M3; capability vocabulary provisional until the product definition is final; manager role is resolver-wide (could be narrowed per key with `grantSetterRoles`).
+- Next task: M3 x402 payment proof on Hedera testnet.
+
 ## 2026-12-04 — Crash-safe HBAR payments (reconcile before retry)
 - Context: a crash between submitting a transfer and confirming it could make a retry pay twice. A Discord reply from another participant (not an official ruling) raised the same point.
 - Implemented: `payHbar` takes an idempotency key and a payment journal. It fixes the transaction ID (`TransactionId.generate`, valid duration 120 s) and journals it as PENDING **before** submitting, then confirms on the Mirror Node even if submission threw. On a retry with the same key: CONFIRMED returns the earlier result, FAILED stops, PENDING waits, and only EXPIRED (validity window + 60 s grace passed with nothing on the Mirror Node) allows a new attempt. Reusing a key for a different payment is refused.

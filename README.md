@@ -87,13 +87,13 @@ pnpm check             # format check, lint, typecheck, tests, build
 
 Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
 
-Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
+Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`), and ENS agent records and validated discovery in `packages/ens` (`pnpm ens <command>`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 
 ## Progress
 | Milestone | Status |
 |---|---|
 | M0 Repository foundation | Done (2026-12-04) |
-| M1 ENS live identity | In progress: parent name `onlyagents.eth` registered on Sepolia |
+| M1 ENS live identity | Mostly done (2026-12-04): `research.onlyagents.eth` and `data.onlyagents.eth` carry live, validated records with their Hedera accounts; `agent-endpoint[web]` waits for deployed APIs |
 | M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event; payments are crash-safe (journalled transaction ID, reconcile before retry) |
 | M3 x402 payment proof | Not started |
 | M4 Data Agent subcontracting | Not started |

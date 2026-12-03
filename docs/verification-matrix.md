@@ -4,9 +4,9 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 
 | Integration question | Evidence required | Initial status |
 |---|---|---|
-| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | Parent name TESTNET_VERIFIED (`onlyagents.eth`, see evidence log); subnames not yet created |
-| Resolver and live record read/write | On-chain update and successful runtime resolution | DOCS_VERIFIED (2026-12-03) — see notes |
-| Agent metadata record conventions | Current official ENSIP/specification and parser tests | DOCS_VERIFIED (2026-12-03) — ENSIP-26/27 drafts; schema proposed in `docs/ens-records.md`; no parser tests yet |
+| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | TESTNET_VERIFIED (2026-12-04): parent `onlyagents.eth`; `research.` and `data.` subnames resolve through the parent's resolver (wildcard), no per-subname registration needed |
+| Resolver and live record read/write | On-chain update and successful runtime resolution | TESTNET_VERIFIED (2026-12-04): `setText` multicall by a manager key holding only `ROLE_SET_TEXT`; readback and validated discovery via Universal Resolver (see evidence log) |
+| Agent metadata record conventions | Current official ENSIP/specification and parser tests | DOCS_VERIFIED (2026-12-03) — ENSIP-26/27 drafts; schema proposed in `docs/ens-records.md`; Zod parser with fail-closed tests in `packages/ens` |
 | ENS delegated permissions, if used | Official docs and allowed/denied write tests | UNKNOWN |
 | x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | DOCS_VERIFIED (2026-12-03, live `/supported`) — see notes |
 | x402 supports selected asset/scheme | Official docs plus successful paid test request | UNKNOWN — scheme `exact` confirmed; asset (native HBAR vs HTS token) not yet proven by a paid test |

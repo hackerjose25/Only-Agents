@@ -1,6 +1,6 @@
 # ENS Agent Record Schema
 
-**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. Parent name `onlyagents.eth` registered on Sepolia 2026-12-04 (see [evidence-log.md](evidence-log.md)); agent records not yet written.
+**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. Parent name `onlyagents.eth` registered on Sepolia 2026-12-04 (see [evidence-log.md](evidence-log.md)); agent records for `research.` and `data.onlyagents.eth` written and verified 2026-12-04 (all except `agent-endpoint[web]`, pending deployed APIs). Implemented in `packages/ens`.
 
 ## Standards used
 | Standard | Status | What we use from it |
@@ -33,7 +33,9 @@ Any missing, malformed or mismatched record stops discovery and hiring. There is
 - **Asset is provisional.** `"asset":"0.0.0"` (native HBAR) is the intended value, but neither facilitator has yet proven native HBAR settlement (M3). If only an HTS token works, this record changes.
 
 ## How records are written
-ENSv2 on Sepolia: records for all subnames can live in one Permissioned Resolver controlled by the parent owner. Writing a text record needs `ROLE_SET_TEXT` on that resolver; name ownership alone is not enough. See notes in [verification-matrix.md](verification-matrix.md).
+ENSv2 on Sepolia: records for both subnames live in the parent's Permissioned Resolver; the Universal Resolver serves a subname from its closest ancestor's resolver, so no per-subname registration is needed. Writing a text record needs `ROLE_SET_TEXT` on that resolver; name ownership alone is not enough.
+
+Setup used (`pnpm ens <command>`): a fresh, test-only manager key (`ENS_MANAGER_PRIVATE_KEY`, never printed) receives only `ROLE_SET_TEXT` (bitmap `0x10`) from the name owner through a local page that asks the owner's wallet to sign. The owner can revoke it with `revokeRootRoles(16, <manager>)`. `write-records` writes only values that differ from the live records, in one `multicall`, then reads them back at the write block.
 
 ## Open items
 - Confirm the capability vocabulary once the product definition is decided.
