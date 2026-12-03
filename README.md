@@ -4,7 +4,7 @@
 
 A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
 
-> **Status: planning.** No code has been written and no transactions have been made. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
+> **Status: early build.** Project foundation is set up and the parent ENS name is registered on Sepolia. No payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
 
 ## Why it matters
 Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
@@ -77,13 +77,23 @@ Mainnet is not used without explicit approval. Whether the Hedera track requires
 | [docs/demo-script.md](docs/demo-script.md) | Demo outline |
 
 ## Setup
-Not yet available. Setup steps will be added at milestone M0. Copy `.env.example` to `.env` and fill in values locally; never commit `.env`.
+Requirements: Node.js 22.12 or later, pnpm 9 (`corepack enable` provides it).
+
+```bash
+pnpm install
+cp .env.example .env   # fill in values locally; never commit .env
+pnpm check             # format check, lint, typecheck, tests, build
+```
+
+Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
+
+The only code so far is environment validation in `packages/shared`. It refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 
 ## Progress
 | Milestone | Status |
 |---|---|
-| M0 Repository foundation | Not started |
-| M1 ENS live identity | Not started |
+| M0 Repository foundation | Done (2026-12-04) |
+| M1 ENS live identity | In progress: parent name `onlyagents.eth` registered on Sepolia |
 | M2 Hedera accounts and HCS | Not started |
 | M3 x402 payment proof | Not started |
 | M4 Data Agent subcontracting | Not started |

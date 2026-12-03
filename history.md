@@ -2,6 +2,15 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — M0 repository foundation
+- Runtime: Node.js 22 (`.node-version`), pnpm 9.15.0 workspace (`packages/*`).
+- Tooling: TypeScript 6.0.3 strict (plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), ESLint 10 with typescript-eslint 8.74 `strictTypeChecked`, Prettier 3.10, Vitest 5.1, Zod 4.6.
+- Decision: TypeScript pinned to ~6.0 instead of 7.0.2 because typescript-eslint 8.74 supports `typescript >=4.8.4 <6.1.0`.
+- Implemented `packages/shared` environment validation: format checks per variable, empty values treated as unset, `HEDERA_NETWORK` must be `testnet`, tinybar amounts parsed as bigint integers, `requireEnv` fails closed per component, errors never include values.
+- Tests and commands: `pnpm install --frozen-lockfile` from clean, then `pnpm check` (format, lint, typecheck, 14/14 tests, build) all pass.
+- No chain activity.
+- Next: M2 Hedera testnet operator account (needs builder's Hedera portal account in local `.env`).
+
 ## 2026-12-04 — Parent ENS name registered on Sepolia
 - Builder registered `onlyagents.eth` on Sepolia ENSv2 through the ENS Sepolia app (commit tx `0xf195c7aa…9457`, register tx `0xe98467cb…9c1c`).
 - Verified from receipts and live resolution: owner `0x9cC4…099A`, resolver `0x8F04…5526` (Permissioned Resolver), expiry 2027-12-04.
