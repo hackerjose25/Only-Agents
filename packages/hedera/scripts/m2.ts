@@ -17,6 +17,7 @@ import {
   createAccount,
   createAuditTopic,
   createTestnetClient,
+  FileJournal,
   MirrorClient,
   parseEcdsaKey,
   payHbar,
@@ -26,6 +27,7 @@ import {
 
 const ENV_PATH = resolve(import.meta.dirname, "../../../.env");
 const HASHSCAN = "https://hashscan.io/testnet";
+const JOURNAL_PATH = resolve(import.meta.dirname, "../../../.data/payments.json");
 
 /* eslint-disable no-console -- CLI output; never prints secrets */
 const log = (line: string) => {
@@ -175,7 +177,10 @@ async function main(): Promise<void> {
             minRetainedBalanceTinybars: e.MIN_RETAINED_BALANCE_TINYBARS,
             allowedDestinations: new Set([e.HEDERA_DATA_ACCOUNT_ID]),
           },
+          new FileJournal(JOURNAL_PATH),
           {
+            // One proof payment per UTC day; rerunning after a crash resumes it instead of paying twice.
+            idempotencyKey: `m2-proof-${new Date().toISOString().slice(0, 10)}`,
             from: e.HEDERA_RESEARCH_ACCOUNT_ID,
             to: e.HEDERA_DATA_ACCOUNT_ID,
             amountTinybars,

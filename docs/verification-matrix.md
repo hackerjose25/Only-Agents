@@ -13,6 +13,7 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 | x402 receipt verification/failure semantics | Successful, rejected, expired and replay tests | UNKNOWN |
 | Agent HBAR accounts and signing | Testnet account evidence and safe signing test | TESTNET_VERIFIED (2026-12-03): separate ECDSA accounts, key-to-account check against Mirror Node before signing |
 | HBAR subcontract transfer | HashScan transaction and Mirror Node confirmation | TESTNET_VERIFIED for a test transfer under spend policy (2026-12-03); real paid data subcontract is M4 |
+| Payment idempotency / crash recovery | Unit tests for each journal state plus a live transfer with a pre-journalled transaction ID | TESTNET_VERIFIED (2026-12-04): `0.0.11717855@1796326840.374631472`; single-process journal only |
 | HCS publish and read | Topic ID, transaction/sequence evidence and readback | TESTNET_VERIFIED (2026-12-03): topic `0.0.11717861`, seq 1 read back byte-for-byte |
 | Inference metering | Provider usage/charge evidence and documented billing rail | UNKNOWN |
 | External customer eligibility | Counterparty evidence and official track rules | UNKNOWN |

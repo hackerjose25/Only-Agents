@@ -94,7 +94,7 @@ Code so far: environment validation in `packages/shared`, and Hedera accounts, p
 |---|---|
 | M0 Repository foundation | Done (2026-12-04) |
 | M1 ENS live identity | In progress: parent name `onlyagents.eth` registered on Sepolia |
-| M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event |
+| M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event; payments are crash-safe (journalled transaction ID, reconcile before retry) |
 | M3 x402 payment proof | Not started |
 | M4 Data Agent subcontracting | Not started |
 | M5 Customer revenue and inference metering | Not started |

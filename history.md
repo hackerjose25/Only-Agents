@@ -2,6 +2,16 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — Crash-safe HBAR payments (reconcile before retry)
+- Context: a crash between submitting a transfer and confirming it could make a retry pay twice. A Discord reply from another participant (not an official ruling) raised the same point.
+- Implemented: `payHbar` takes an idempotency key and a payment journal. It fixes the transaction ID (`TransactionId.generate`, valid duration 120 s) and journals it as PENDING **before** submitting, then confirms on the Mirror Node even if submission threw. On a retry with the same key: CONFIRMED returns the earlier result, FAILED stops, PENDING waits, and only EXPIRED (validity window + 60 s grace passed with nothing on the Mirror Node) allows a new attempt. Reusing a key for a different payment is refused.
+- Why it is safe: a Hedera transaction ID can reach consensus at most once and only within its validity window, so "not on the Mirror Node after the window" means it never settled.
+- Files: `packages/hedera/src/journal.ts` (atomic JSON-file journal, fails closed if corrupt), `settlement.ts`, `operations.ts`; journal at `.data/payments.json` (git-ignored; local state, not proof).
+- Tests: 11 new (48 total); `pnpm check` passes.
+- Chain evidence: `pnpm m2 proof` on testnet, transfer `0.0.11717855@1796326840.374631472` (Mirror Node: SUCCESS, `valid_duration_seconds` 120, valid start matches the journalled ID), HCS test event seq 2.
+- Limitations: single-process journal (no locking); pending payments are not yet counted toward the daily cap; a precheck rejection waits out the full window (~3 min) before it counts as EXPIRED.
+- Next task: M1 agent subnames.
+
 ## 2026-12-04 — M2 Hedera accounts and audit foundation
 - Added `packages/hedera` on `@hiero-ledger/sdk` 2.91.0: testnet-only client, ECDSA key parsing, key-controls-account check against the Mirror Node, Zod-validated Mirror Node client, deterministic spend policy (per-request cap, daily cap from Mirror Node history, minimum retained balance, destination allowlist), verified HBAR payment, audit topic creation, and a strict public HCS event schema that rejects unknown fields.
 - `pnpm m2` script: `check-operator`, `create-accounts`, `create-topic`, `proof`. Generated keys are written to the local `.env` only, never printed, never overwritten.

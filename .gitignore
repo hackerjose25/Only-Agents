@@ -18,3 +18,6 @@ credentials/
 .idea/
 *.sqlite
 *.db
+
+# Local payment journal (attempt state, not proof of payment)
+.data/
