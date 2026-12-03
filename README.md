@@ -1,0 +1,95 @@
+# OnlyAgents
+
+**An autonomous research business where the only employees are agents, and the books are open.**
+
+A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
+
+> **Status: planning.** No code has been written and no transactions have been made. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
+
+## Why it matters
+Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
+- **ENS** gives each agent a name. Its endpoint, capabilities, Hedera account and payment preference are read from live records before anyone pays it.
+- **Hedera** settles the payments: the customer pays the Research Agent through x402, and the Research Agent pays the Data Agent in HBAR.
+- **HCS** keeps an ordered, public audit trail of business events, each linked to the underlying transaction.
+
+## The business loop
+1. A customer resolves the Research Agent's ENS name and checks its records.
+2. The customer requests a brief, gets a price, and pays through x402 on Hedera.
+3. The payment is verified independently before any costly work starts.
+4. The Research Agent resolves the Data Agent's ENS name, gets a quote, and buys the data it needs.
+5. The Research Agent pays the Data Agent in HBAR under fixed spending limits.
+6. The Research Agent calls the model provider and records the actual usage and charge.
+7. The brief is delivered with source attribution and stated limitations.
+8. Revenue and costs are reconciled against transaction evidence, and the events are published to HCS.
+
+If ENS resolution, record checks, payment verification or a required chain service fails, the operation stops. There is no hardcoded fallback.
+
+## Product definition
+These decisions are still open and must be filled in before M4/M5:
+
+| Decision | Value |
+|---|---|
+| Market covered by briefs | **TBD** |
+| What a brief contains | **TBD** |
+| Customer price per brief | **TBD** (asset and amount in base units) |
+| Data Agent's upstream data source | **TBD** (must be a real, citable source) |
+| Data Agent price per request | **TBD** (HBAR, in tinybars) |
+| Model provider and model | **TBD** |
+| Refund policy | Proposed default in [agent.md](agent.md#failure-and-refund-policy) (to be confirmed) |
+
+## Economics, honestly
+- **Revenue** is counted only when a verified payment from an external customer is received. Payments the builders make to themselves don't count.
+- **Data costs** are real HBAR transfers to the Data Agent, each with a HashScan link.
+- **Inference costs** are the provider's actual charges, labelled with how they were actually paid. If they were paid off-chain in USD, the ledger says so.
+- **Net result** is reported per currency. A combined figure is shown only with a disclosed conversion rate, source and timestamp.
+- **HCS events** record that something happened. They do not by themselves prove a payment settled.
+
+Details: [docs/economic-model.md](docs/economic-model.md).
+
+## Networks
+| Component | Network |
+|---|---|
+| ENS identity | Sepolia |
+| Payments and HCS | Hedera testnet |
+
+Mainnet is not used without explicit approval. Whether the Hedera track requires mainnet is an open question (see [hackathon.md](hackathon.md)).
+
+## Hackathon tracks
+- **Core:** ENS: Best Integration of AI Agents with ENSv2
+- **Core:** Hedera: Most Profitable Agent
+- **Stretch:** Hedera: Smartest DeFi Agent (only after the core loop works)
+- **Deferred:** Bloxchain
+
+## Repository guide
+| File | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Rules for coding agents working in this repo |
+| [agent.md](agent.md) | Product and agent specification |
+| [hackathon.md](hackathon.md) | Track requirements and submission plan |
+| [workstructure.md](workstructure.md) | Milestones M0–M9 and acceptance gates |
+| [history.md](history.md) | Decision and build log |
+| [docs/architecture.md](docs/architecture.md) | Components, trust boundaries, core flow |
+| [docs/economic-model.md](docs/economic-model.md) | Ledger events, fields and status rules |
+| [docs/security.md](docs/security.md) | Security controls |
+| [docs/verification-matrix.md](docs/verification-matrix.md) | What is verified, and how |
+| [docs/evidence-log.md](docs/evidence-log.md) | Transaction and ENS evidence |
+| [docs/demo-script.md](docs/demo-script.md) | Demo outline |
+
+## Setup
+Not yet available. Setup steps will be added at milestone M0. Copy `.env.example` to `.env` and fill in values locally; never commit `.env`.
+
+## Progress
+| Milestone | Status |
+|---|---|
+| M0 Repository foundation | Not started |
+| M1 ENS live identity | Not started |
+| M2 Hedera accounts and HCS | Not started |
+| M3 x402 payment proof | Not started |
+| M4 Data Agent subcontracting | Not started |
+| M5 Customer revenue and inference metering | Not started |
+| M6 Ledger and HCS audit | Not started |
+| M7 Customer experience and hardening | Not started |
+| M8 Deploy, demo, submit | Not started |
+
+## License
+[MIT](LICENSE)

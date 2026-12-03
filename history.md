@@ -1,0 +1,43 @@
+# OnlyAgents — Decision and Implementation History
+
+Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
+
+## 2026-12-03 — Documentation review and README
+- Added `README.md` (status: planning; no code or transactions yet). Product decisions (market, brief contents, prices, data source, model provider) left as TBD.
+- Added a proposed failure/refund policy to `agent.md`, pending product-owner confirmation.
+- Expanded `.env.example`: ENS manager key, Mirror Node URL, spend caps, LLM provider/model, data source key.
+- `docs/security.md`: HCS messages are public; never publish customer queries, brief content or personal data.
+- `AGENTS.md`: clarified that configuring `ENS_PARENT_NAME` is allowed; agent records must still be resolved live.
+- Kept the name OnlyAgents.
+- Open questions for sponsors: Hedera testnet vs mainnet, external-customer definition, USD inference cost treatment, x402 Hedera facilitator; ENSv2 on Sepolia and agent record conventions.
+
+## 2026-12-03 — Fresh-repository baseline
+- Decision: build a fresh repository for the finalized ETHGlobal Agentic Markets concept.
+- Product loop: Research Agent sells paid briefs to outside customers through x402 on Hedera.
+- Subcontracting: Research Agent discovers a Data Agent through ENS and pays it in HBAR for market/price data.
+- Operating costs: Research Agent meters its own model inference usage and records the actual cost and payment rail.
+- Identity: both agents have ENS subnames on Sepolia with live records for endpoint, capabilities, Hedera account and payment preference.
+- Discovery: app resolves and verifies agent records at runtime and fails closed on resolution/validation errors.
+- Audit: revenue and cost business events are published to HCS with verifiable Hedera/HashScan evidence.
+- Core tracks: ENS and Hedera Most Profitable Agent.
+- Stretch: Hedera Smartest DeFi Agent only after the core loop works (target checkpoint: day 5).
+- Deferred: Bloxchain, pending verification of officially supported networks and deployment compatibility.
+- Excluded from core: generic marketplace scope, Uniswap and standalone ARGUS.
+
+## Decision record template
+### YYYY-MM-DD — Decision title
+- Context:
+- Decision:
+- Alternatives:
+- Evidence / official sources:
+- Consequences:
+- Follow-up:
+
+## Build log template
+### YYYY-MM-DD — Milestone / task
+- Commit:
+- Implemented:
+- Tests and commands:
+- Chain/network evidence:
+- Known limitations:
+- Next task:
