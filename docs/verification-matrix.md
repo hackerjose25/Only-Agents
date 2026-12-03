@@ -6,7 +6,7 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 |---|---|---|
 | ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | DOCS_VERIFIED (2026-12-03) — see notes |
 | Resolver and live record read/write | On-chain update and successful runtime resolution | DOCS_VERIFIED (2026-12-03) — see notes |
-| Agent metadata record conventions | Current official ENSIP/specification and parser tests | UNKNOWN |
+| Agent metadata record conventions | Current official ENSIP/specification and parser tests | DOCS_VERIFIED (2026-12-03) — ENSIP-26/27 drafts; schema proposed in `docs/ens-records.md`; no parser tests yet |
 | ENS delegated permissions, if used | Official docs and allowed/denied write tests | UNKNOWN |
 | x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | DOCS_VERIFIED (2026-12-03, live `/supported`) — see notes |
 | x402 supports selected asset/scheme | Official docs plus successful paid test request | UNKNOWN — scheme `exact` confirmed; asset (native HBAR vs HTS token) not yet proven by a paid test |
@@ -41,3 +41,12 @@ Sources: https://docs.ens.domains/learn/deployments/ , https://docs.ens.domains/
 - `https://api.testnet.blocky402.com/supported` (HTTP 200): lists `x402Version 2`, scheme `exact`, network `hedera:testnet`, fee payer `0.0.7162784`, asset transfer methods `cryptoTransfer` and `transferExecutor`.
 - Hedera docs (https://docs.hedera.com/solutions/ai/x402/facilitators, https://docs.hedera.com/solutions/ai/x402/exact-scheme) describe native HBAR as asset `0.0.0` with amounts in tinybars, and HTS fungible tokens as alternatives.
 - Neither `/supported` response states which assets are accepted. A third-party example reports the x402.org facilitator may not accept native HBAR. Only a successful paid test on `hedera:testnet` settles this (M3).
+
+### 2026-12-03 — ENS agent record standards (docs only)
+Sources: https://docs.ens.domains/ensip/ , /ensip/5 , /ensip/9 , /ensip/25 , /ensip/26 , /ensip/27 , https://github.com/satoshilabs/slips/blob/master/slip-0044.md
+- ENSIP-26 (Draft): `agent-context` and `agent-endpoint[<protocol>]` with documented protocols `mcp`, `a2a`, `web`; endpoint values must be valid URLs. A forum post says it was merged; the docs page still says draft.
+- ENSIP-27 (Draft): reserved keys `class` (PascalCase, e.g. `Agent`) and `schema`.
+- ENSIP-25 (Draft): `agent-registration[<ERC-7930 registry>][<agentId>]` links a name to an ERC-8004 registry entry. Not used in core MVP.
+- ENSIP-5 (Final): custom service keys must use reverse-dot notation of a namespace the service owns.
+- ENSIP-9 (Final): defines no Hedera encoding. SLIP-44 lists Hedera HBAR as coin type 3030. Decision: store the Hedera account as a namespaced text record instead.
+- No standard key exists for capabilities or payment preference; custom service keys proposed in `docs/ens-records.md`.

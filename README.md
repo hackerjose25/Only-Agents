@@ -69,6 +69,7 @@ Mainnet is not used without explicit approval. Whether the Hedera track requires
 | [workstructure.md](workstructure.md) | Milestones M0–M9 and acceptance gates |
 | [history.md](history.md) | Decision and build log |
 | [docs/architecture.md](docs/architecture.md) | Components, trust boundaries, core flow |
+| [docs/ens-records.md](docs/ens-records.md) | ENS record schema for agent discovery |
 | [docs/economic-model.md](docs/economic-model.md) | Ledger events, fields and status rules |
 | [docs/security.md](docs/security.md) | Security controls |
 | [docs/verification-matrix.md](docs/verification-matrix.md) | What is verified, and how |

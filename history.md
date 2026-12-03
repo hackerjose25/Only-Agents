@@ -2,6 +2,13 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-03 — ENS agent record schema (proposal)
+- Read official ENSIP-5, 9, 25, 26, 27 and SLIP-44.
+- Proposed schema in `docs/ens-records.md`: `class`=`Agent` (ENSIP-27), `agent-context` and `agent-endpoint[web]` (ENSIP-26), plus custom service keys `eth.<parent>.capabilities`, `.hedera-account`, `.payment` (ENSIP-5).
+- Decision: Hedera account stored as text record `hedera:<network>:<account>`, because ENSIP-9 defines no Hedera encoding.
+- Decision: ENSIP-25 / ERC-8004 not in core MVP.
+- Decision: ENS free-text records are untrusted and never fed to the LLM as instructions.
+
 ## 2026-12-03 — Integration feasibility check (docs only)
 - ENSv2 is deployed on Sepolia per official ENS docs; ENSv1 on Sepolia is legacy. Registration uses free MockUSDC. Subnames can share one Permissioned Resolver.
 - Two x402 facilitators (x402.org and Blocky402) list `hedera:testnet` with scheme `exact` on their live `/supported` endpoints. Native HBAR acceptance not yet proven.

@@ -7,6 +7,7 @@
 - Validate all request bodies, ENS records, endpoint responses, payment receipts and provider usage data.
 - Use request IDs, idempotency keys, replay protection, rate limits and timeouts.
 - Do not allow model output to alter account destinations, limits, network, payment amount or policy.
+- Treat ENS text records as untrusted input written by whoever controls the name. Parse them with deterministic code; never pass free-text records such as `agent-context` into a model prompt as instructions.
 - Log transaction identifiers and statuses, never secrets or sensitive payment headers.
 - Fail closed on ENS resolution/verification errors, account mismatch, unsupported x402 configuration, unverified settlement, invalid supplier response, spend-limit breach or chain outage.
 - If HCS publication fails, expose audit-pending/failed status; do not claim publication succeeded.
