@@ -4,7 +4,7 @@
 
 A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
 
-> **Status: early build.** Project foundation is set up and the parent ENS name is registered on Sepolia. No payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
+> **Status: early build.** Project foundation is set up, the parent ENS name is registered on Sepolia, and the agents' Hedera testnet accounts and audit topic exist with a verified test transfer. No customer payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
 
 ## Why it matters
 Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
@@ -87,14 +87,14 @@ pnpm check             # format check, lint, typecheck, tests, build
 
 Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
 
-The only code so far is environment validation in `packages/shared`. It refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
+Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 
 ## Progress
 | Milestone | Status |
 |---|---|
 | M0 Repository foundation | Done (2026-12-04) |
 | M1 ENS live identity | In progress: parent name `onlyagents.eth` registered on Sepolia |
-| M2 Hedera accounts and HCS | Not started |
+| M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event |
 | M3 x402 payment proof | Not started |
 | M4 Data Agent subcontracting | Not started |
 | M5 Customer revenue and inference metering | Not started |

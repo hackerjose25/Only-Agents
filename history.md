@@ -2,6 +2,15 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — M2 Hedera accounts and audit foundation
+- Added `packages/hedera` on `@hiero-ledger/sdk` 2.91.0: testnet-only client, ECDSA key parsing, key-controls-account check against the Mirror Node, Zod-validated Mirror Node client, deterministic spend policy (per-request cap, daily cap from Mirror Node history, minimum retained balance, destination allowlist), verified HBAR payment, audit topic creation, and a strict public HCS event schema that rejects unknown fields.
+- `pnpm m2` script: `check-operator`, `create-accounts`, `create-topic`, `proof`. Generated keys are written to the local `.env` only, never printed, never overwritten.
+- Testnet results (builder-funded, test only): Research Agent `0.0.11717855`, Data Agent `0.0.11717857`, audit topic `0.0.11717861`; 0.1 HBAR test transfer `0.0.11717855@1796326031.719044118` and HCS event seq 1, both confirmed on the Mirror Node by the script and again by direct REST queries.
+- Spend caps in local `.env`: 1 HBAR per request, 5 HBAR per day, 10 HBAR minimum retained.
+- Tests: 37/37; `pnpm check` passes.
+- Limitations: the test transfer is not revenue or a data purchase; daily-cap check reads recent Mirror Node history, so payments not yet indexed (a few seconds) are not counted; no database or idempotency store yet.
+- Next: M1 agent subnames and records, now that Hedera account IDs exist; then M3 x402.
+
 ## 2026-12-04 — M0 repository foundation
 - Runtime: Node.js 22 (`.node-version`), pnpm 9.15.0 workspace (`packages/*`).
 - Tooling: TypeScript 6.0.3 strict (plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), ESLint 10 with typescript-eslint 8.74 `strictTypeChecked`, Prettier 3.10, Vitest 5.1, Zod 4.6.

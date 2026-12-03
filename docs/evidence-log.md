@@ -4,7 +4,8 @@ Only enter independently verified evidence. Never add secrets or fabricated valu
 
 | UTC time | Event | Network | Agent/account | Amount/asset | Transaction ID | HashScan URL | HCS topic/sequence | External counterparty? | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| — | No verified events yet | — | — | — | — | — | — | — | Initial template |
+| 2026-12-03 19:27:20 UTC (consensus `1796326040.530084104`) | M2 test HBAR transfer, Research → Data. **Test only, not revenue or subcontract cost.** | Hedera testnet | `0.0.11717855` → `0.0.11717857` | 10000000 tinybars (0.1 HBAR); fee 198763 tinybars | `0.0.11717855@1796326031.719044118` | [HashScan](https://hashscan.io/testnet/transaction/1796326040.530084104) | — | No (builder-controlled accounts) | Confirmed: Mirror Node `CRYPTOTRANSFER` / `SUCCESS`, Data Agent credited exactly 10000000 |
+| 2026-12-03 19:27:26 UTC (consensus `1796326046.769913697`) | M2 test HCS audit event `TEST_TRANSFER` (`test: true`) | Hedera testnet | Research Agent `0.0.11717855` (submit key) | — | `0.0.11717855@1796326040.590846344` | [Topic](https://hashscan.io/testnet/topic/0.0.11717861) | `0.0.11717861` / seq 1 | No | Confirmed: Mirror Node message bytes match what was sent |
 
 ## ENS evidence
 ### Parent name
@@ -40,3 +41,13 @@ Verified independently from transaction receipts and live resolution, not from t
 - Data Agent HBAR subcontract payment:
 - Inference usage/charge evidence and payment rail:
 - Reconciled ledger:
+
+## Hedera accounts and topic (testnet)
+| Role | ID | Key | Notes |
+|---|---|---|---|
+| Operator (builder) | `0.0.10522353` | ECDSA | Created in Hedera portal. Funds agent accounts; admin key of audit topic. |
+| Research Agent | [`0.0.11717855`](https://hashscan.io/testnet/account/0.0.11717855) | ECDSA (generated locally, stored only in `.env`) | Created 2026-12-03 with 50 HBAR from operator. Memo "OnlyAgents Research Agent (testnet)". |
+| Data Agent | [`0.0.11717857`](https://hashscan.io/testnet/account/0.0.11717857) | ECDSA (generated locally, stored only in `.env`) | Created 2026-12-03 with 5 HBAR from operator. Memo "OnlyAgents Data Agent (testnet)". |
+| HCS audit topic | [`0.0.11717861`](https://hashscan.io/testnet/topic/0.0.11717861) | admin: operator; submit: Research Agent | Memo "OnlyAgents audit log (testnet)". Only the Research Agent can publish. |
+
+All three were checked with direct Mirror Node REST queries (`/accounts`, `/transactions`, `/topics`) after creation, separately from the script's own checks. HashScan transaction links use the consensus timestamp; confirm they open correctly before using them in the submission.
