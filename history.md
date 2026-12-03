@@ -2,6 +2,12 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-03 — Integration feasibility check (docs only)
+- ENSv2 is deployed on Sepolia per official ENS docs; ENSv1 on Sepolia is legacy. Registration uses free MockUSDC. Subnames can share one Permissioned Resolver.
+- Two x402 facilitators (x402.org and Blocky402) list `hedera:testnet` with scheme `exact` on their live `/supported` endpoints. Native HBAR acceptance not yet proven.
+- No ENS AI-agent metadata standard found yet; ENSIP list still to check.
+- Details and sources: `docs/verification-matrix.md`. No transactions made.
+
 ## 2026-12-03 — Documentation review and README
 - Added `README.md` (status: planning; no code or transactions yet). Product decisions (market, brief contents, prices, data source, model provider) left as TBD.
 - Added a proposed failure/refund policy to `agent.md`, pending product-owner confirmation.

@@ -4,12 +4,12 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 
 | Integration question | Evidence required | Initial status |
 |---|---|---|
-| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | UNKNOWN |
-| Resolver and live record read/write | On-chain update and successful runtime resolution | UNKNOWN |
+| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | DOCS_VERIFIED (2026-12-03) — see notes |
+| Resolver and live record read/write | On-chain update and successful runtime resolution | DOCS_VERIFIED (2026-12-03) — see notes |
 | Agent metadata record conventions | Current official ENSIP/specification and parser tests | UNKNOWN |
 | ENS delegated permissions, if used | Official docs and allowed/denied write tests | UNKNOWN |
-| x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | UNKNOWN |
-| x402 supports selected asset/scheme | Official docs plus successful paid test request | UNKNOWN |
+| x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | DOCS_VERIFIED (2026-12-03, live `/supported`) — see notes |
+| x402 supports selected asset/scheme | Official docs plus successful paid test request | UNKNOWN — scheme `exact` confirmed; asset (native HBAR vs HTS token) not yet proven by a paid test |
 | x402 receipt verification/failure semantics | Successful, rejected, expired and replay tests | UNKNOWN |
 | Agent HBAR accounts and signing | Testnet account evidence and safe signing test | UNKNOWN |
 | HBAR subcontract transfer | HashScan transaction and Mirror Node confirmation | UNKNOWN |
@@ -22,3 +22,22 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 
 ## Verification procedure
 For each row record source URL, access date, SDK version, network, exact conclusion and test output. If unsupported, mark `BLOCKED`; do not silently substitute a different chain or asset.
+
+## Verification notes
+
+### 2026-12-03 — ENSv2 on Sepolia (docs only; no transaction yet)
+Sources: https://docs.ens.domains/learn/deployments/ , https://docs.ens.domains/ensv2/overview/ , https://docs.ens.domains/ensv2/tutorial-app-developers/ , https://docs.ens.domains/ensv2/eth-registrar , https://docs.ens.domains/ensv2/subnames
+- ENSv2 is deployed on Sepolia. The Sepolia Universal Resolver and ENS apps resolve through ENSv2. ENSv1 contracts still exist on Sepolia but are marked "no longer in use"; do not build on them.
+- Mainnet still resolves through ENSv1 until the ENSv2 launch completes.
+- Apps: https://sepolia.app.ens.domains and https://sepolia.explorer.ens.domains
+- Registration on the ETH Registrar is paid in an ERC-20 token. On Sepolia the docs name MockUSDC, which anyone can mint for free. Flow: `isAvailable` → `getRegisterPrice` → `approve` → `commit` → wait at least 60 s → `register`. Names of 5+ characters list at $8/yr.
+- Subnames: either keep records for all subnames in one Permissioned Resolver (no token per subname), or attach a UserRegistry and register each label (ERC-1155 per subname). Writing text records needs `ROLE_SET_TEXT` on the resolver; name ownership alone is not enough.
+- Reading: viem `getEnsText` through the Universal Resolver; apps must not hardcode the Universal Resolver address. Writing: Permissioned Resolver `setText(bytes dnsName, string key, string value)`, or ENSjs ≥ 5.2.5 `@ensdomains/ensjs/wallet/v2`.
+- Contract addresses: take them from the official Deployments page at build time, not from this note.
+- Open: no ENS standard for AI-agent metadata found on these pages. The ENSIP list has not been checked yet, so "Agent metadata record conventions" stays UNKNOWN.
+
+### 2026-12-03 — x402 facilitators with Hedera testnet (live `/supported` responses)
+- `https://x402.org/facilitator/supported` (HTTP 200): lists `x402Version 2`, scheme `exact`, network `hedera:testnet`, fee payer `0.0.9185802`. No `hedera:mainnet`.
+- `https://api.testnet.blocky402.com/supported` (HTTP 200): lists `x402Version 2`, scheme `exact`, network `hedera:testnet`, fee payer `0.0.7162784`, asset transfer methods `cryptoTransfer` and `transferExecutor`.
+- Hedera docs (https://docs.hedera.com/solutions/ai/x402/facilitators, https://docs.hedera.com/solutions/ai/x402/exact-scheme) describe native HBAR as asset `0.0.0` with amounts in tinybars, and HTS fungible tokens as alternatives.
+- Neither `/supported` response states which assets are accepted. A third-party example reports the x402.org facilitator may not accept native HBAR. Only a successful paid test on `hedera:testnet` settles this (M3).
