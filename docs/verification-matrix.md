@@ -4,7 +4,7 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 
 | Integration question | Evidence required | Initial status |
 |---|---|---|
-| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | DOCS_VERIFIED (2026-12-03) — see notes |
+| ENSv2 Sepolia deployment and subname registration | Official ENS docs/deployment reference and successful registration transaction | Parent name TESTNET_VERIFIED (`onlyagents.eth`, see evidence log); subnames not yet created |
 | Resolver and live record read/write | On-chain update and successful runtime resolution | DOCS_VERIFIED (2026-12-03) — see notes |
 | Agent metadata record conventions | Current official ENSIP/specification and parser tests | DOCS_VERIFIED (2026-12-03) — ENSIP-26/27 drafts; schema proposed in `docs/ens-records.md`; no parser tests yet |
 | ENS delegated permissions, if used | Official docs and allowed/denied write tests | UNKNOWN |

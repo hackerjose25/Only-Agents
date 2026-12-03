@@ -1,6 +1,6 @@
 # ENS Agent Record Schema
 
-**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. No records have been written yet. Confirm the parent name before M1.
+**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. Parent name `onlyagents.eth` registered on Sepolia 2026-12-04 (see [evidence-log.md](evidence-log.md)); agent records not yet written.
 
 ## Standards used
 | Standard | Status | What we use from it |
@@ -12,7 +12,7 @@
 | [ENSIP-9](https://docs.ens.domains/ensip/9) Multichain addresses | Final | Not used for the Hedera account (see below). |
 
 ## Records per agent
-`<parent>` is the value of `ENS_PARENT_NAME` (for example `onlyagents.eth`, if registered). Subnames: `research.<parent>` and `data.<parent>`.
+`<parent>` is the value of `ENS_PARENT_NAME`: `onlyagents.eth`. Service keys are therefore `eth.onlyagents.*`. Subnames: `research.<parent>` and `data.<parent>`.
 
 | Key | Standard | Required | Value | Validation |
 |---|---|---|---|---|
@@ -36,7 +36,6 @@ Any missing, malformed or mismatched record stops discovery and hiring. There is
 ENSv2 on Sepolia: records for all subnames can live in one Permissioned Resolver controlled by the parent owner. Writing a text record needs `ROLE_SET_TEXT` on that resolver; name ownership alone is not enough. See notes in [verification-matrix.md](verification-matrix.md).
 
 ## Open items
-- Register the parent name on Sepolia and confirm it.
 - Confirm the capability vocabulary once the product definition is decided.
 - Check whether a CAIP-10 Hedera account format is formally specified.
 - Watch ENSIP-26/27 status; both are drafts and key names could change.

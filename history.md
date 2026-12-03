@@ -2,6 +2,12 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — Parent ENS name registered on Sepolia
+- Builder registered `onlyagents.eth` on Sepolia ENSv2 through the ENS Sepolia app (commit tx `0xf195c7aa…9457`, register tx `0xe98467cb…9c1c`).
+- Verified from receipts and live resolution: owner `0x9cC4…099A`, resolver `0x8F04…5526` (Permissioned Resolver), expiry 2027-12-04.
+- The app routed the transactions through a smart account it created for the wallet and paid gas in MockUSDC. The name itself is held by the wallet.
+- Next: create `research.onlyagents.eth` and `data.onlyagents.eth` and write agent records (M1), after Hedera accounts exist.
+
 ## 2026-12-03 — ENS agent record schema (proposal)
 - Read official ENSIP-5, 9, 25, 26, 27 and SLIP-44.
 - Proposed schema in `docs/ens-records.md`: `class`=`Agent` (ENSIP-27), `agent-context` and `agent-endpoint[web]` (ENSIP-26), plus custom service keys `eth.<parent>.capabilities`, `.hedera-account`, `.payment` (ENSIP-5).
