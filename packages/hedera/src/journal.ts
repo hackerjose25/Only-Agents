@@ -1,6 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import { z } from "zod";
+import { JsonRecordFile } from "./json-file.js";
 
 /**
  * Payment journal: the local record of each payment attempt, written before the
@@ -37,33 +36,22 @@ export interface PaymentJournal {
   put(record: PaymentRecord): void;
 }
 
-const journalFileSchema = z.record(z.string(), paymentRecordSchema);
-
 /**
- * JSON-file journal for a single process. Each write replaces the file atomically
- * (write to a temporary file, then rename), so a crash leaves either the old or
- * the new contents, never a partial file. A corrupt file is an error, not empty.
+ * JSON-file journal for a single process, written atomically (see JsonRecordFile).
+ * A corrupt file is an error, not empty.
  */
 export class FileJournal implements PaymentJournal {
-  constructor(private readonly path: string) {}
+  private readonly file: JsonRecordFile<PaymentRecord>;
 
-  private readAll(): Record<string, PaymentRecord> {
-    if (!existsSync(this.path)) return {};
-    const parsed = journalFileSchema.safeParse(JSON.parse(readFileSync(this.path, "utf8")));
-    if (!parsed.success) throw new Error(`Payment journal ${this.path} is invalid`);
-    return parsed.data;
+  constructor(path: string) {
+    this.file = new JsonRecordFile(path, paymentRecordSchema, "Payment journal");
   }
 
   get(key: string): PaymentRecord | undefined {
-    return this.readAll()[key];
+    return this.file.get(key);
   }
 
   put(record: PaymentRecord): void {
-    const all = this.readAll();
-    all[record.key] = paymentRecordSchema.parse(record);
-    mkdirSync(dirname(this.path), { recursive: true });
-    const tmp = `${this.path}.tmp`;
-    writeFileSync(tmp, `${JSON.stringify(all, null, 2)}\n`, "utf8");
-    renameSync(tmp, this.path);
+    this.file.put(record.key, record);
   }
 }

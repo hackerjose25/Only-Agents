@@ -4,7 +4,7 @@
 
 A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
 
-> **Status: early build.** Project foundation is set up, the parent ENS name is registered on Sepolia, and the agents' Hedera testnet accounts and audit topic exist with a verified test transfer. No customer payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
+> **Status: early build.** Project foundation is set up, both agents have live ENS records on Sepolia, the agents' Hedera testnet accounts and audit topic exist, and an x402 payment in native HBAR has been settled and independently verified on testnet (a builder test payment, not revenue). No external customer payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
 
 ## Why it matters
 Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
@@ -87,7 +87,7 @@ pnpm check             # format check, lint, typecheck, tests, build
 
 Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
 
-Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`), and ENS agent records and validated discovery in `packages/ens` (`pnpm ens <command>`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
+Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`), ENS agent records and validated discovery in `packages/ens` (`pnpm ens <command>`), the x402 payment gate and buyer in `packages/hedera`, and a minimal paid HTTP endpoint in `apps/api` (`pnpm m3 supported|proof`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 
 ## Progress
 | Milestone | Status |
@@ -95,7 +95,7 @@ Code so far: environment validation in `packages/shared`, and Hedera accounts, p
 | M0 Repository foundation | Done (2026-12-04) |
 | M1 ENS live identity | Mostly done (2026-12-04): `research.onlyagents.eth` and `data.onlyagents.eth` carry live, validated records with their Hedera accounts; `agent-endpoint[web]` waits for deployed APIs |
 | M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event; payments are crash-safe (journalled transaction ID, reconcile before retry) |
-| M3 x402 payment proof | Not started |
+| M3 x402 payment proof | Done (2026-12-04): native HBAR via the x402.org facilitator on `hedera:testnet`; paid, wrong-key, expired and replayed cases verified live (builder test payment, not revenue) |
 | M4 Data Agent subcontracting | Not started |
 | M5 Customer revenue and inference metering | Not started |
 | M6 Ledger and HCS audit | Not started |

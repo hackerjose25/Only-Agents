@@ -30,7 +30,7 @@ Any missing, malformed or mismatched record stops discovery and hiring. There is
 - **Network-prefixed account ID.** The `hedera:testnet` prefix matches the network identifier the x402 facilitators use, so a testnet account can never be mistaken for a mainnet one. Whether this string fully conforms to a CAIP-10 Hedera profile is **not yet verified**.
 - **Service keys need a namespace we own.** ENSIP-5 says service keys use a namespace the service owns. Using `eth.<parent>.*` is only valid once we actually own `<parent>` on Sepolia.
 - **Records are untrusted input.** ENS records are written by whoever controls the name and are a prompt-injection risk. They are parsed by deterministic code; free text such as `agent-context` is shown to humans, not fed into model prompts.
-- **Asset is provisional.** `"asset":"0.0.0"` (native HBAR) is the intended value, but neither facilitator has yet proven native HBAR settlement (M3). If only an HTS token works, this record changes.
+- **Asset confirmed (M3, 2026-12-04).** `"asset":"0.0.0"` (native HBAR) settled through the x402.org facilitator on `hedera:testnet`; see `docs/evidence-log.md`. The buyer refuses any 402 challenge whose payTo, asset or network differs from these records.
 
 ## How records are written
 ENSv2 on Sepolia: records for both subnames live in the parent's Permissioned Resolver; the Universal Resolver serves a subname from its closest ancestor's resolver, so no per-subname registration is needed. Writing a text record needs `ROLE_SET_TEXT` on that resolver; name ownership alone is not enough.

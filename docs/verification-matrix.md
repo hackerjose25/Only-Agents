@@ -8,9 +8,9 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 | Resolver and live record read/write | On-chain update and successful runtime resolution | TESTNET_VERIFIED (2026-12-04): `setText` multicall by a manager key holding only `ROLE_SET_TEXT`; readback and validated discovery via Universal Resolver (see evidence log) |
 | Agent metadata record conventions | Current official ENSIP/specification and parser tests | DOCS_VERIFIED (2026-12-03) — ENSIP-26/27 drafts; schema proposed in `docs/ens-records.md`; Zod parser with fail-closed tests in `packages/ens` |
 | ENS delegated permissions, if used | Official docs and allowed/denied write tests | UNKNOWN |
-| x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | DOCS_VERIFIED (2026-12-03, live `/supported`) — see notes |
-| x402 supports selected asset/scheme | Official docs plus successful paid test request | UNKNOWN — scheme `exact` confirmed; asset (native HBAR vs HTS token) not yet proven by a paid test |
-| x402 receipt verification/failure semantics | Successful, rejected, expired and replay tests | UNKNOWN |
+| x402 facilitator supports Hedera network | Live `/supported` response and exact network identifier | TESTNET_VERIFIED (2026-12-04): x402.org facilitator `/supported` lists `exact` / `hedera:testnet`, fee payer `0.0.9185802`; two settled payments (see evidence log) |
+| x402 supports selected asset/scheme | Official docs plus successful paid test request | TESTNET_VERIFIED (2026-12-04): native HBAR (`0.0.0`), scheme `exact`, settled by x402.org facilitator; Blocky402 `/verify` also accepted a native-HBAR payload (not settled) |
+| x402 receipt verification/failure semantics | Successful, rejected, expired and replay tests | TESTNET_VERIFIED (2026-12-04): success, wrong-key rejection (live facilitator), expired and replayed (gate) in `pnpm m3 proof`; 18 unit tests incl. facilitator outage, settle timeout and Mirror Node contradiction |
 | Agent HBAR accounts and signing | Testnet account evidence and safe signing test | TESTNET_VERIFIED (2026-12-03): separate ECDSA accounts, key-to-account check against Mirror Node before signing |
 | HBAR subcontract transfer | HashScan transaction and Mirror Node confirmation | TESTNET_VERIFIED for a test transfer under spend policy (2026-12-03); real paid data subcontract is M4 |
 | Payment idempotency / crash recovery | Unit tests for each journal state plus a live transfer with a pre-journalled transaction ID | TESTNET_VERIFIED (2026-12-04): `0.0.11717855@1796326840.374631472`; single-process journal only |
@@ -51,3 +51,12 @@ Sources: https://docs.ens.domains/ensip/ , /ensip/5 , /ensip/9 , /ensip/25 , /en
 - ENSIP-5 (Final): custom service keys must use reverse-dot notation of a namespace the service owns.
 - ENSIP-9 (Final): defines no Hedera encoding. SLIP-44 lists Hedera HBAR as coin type 3030. Decision: store the Hedera account as a namespaced text record instead.
 - No standard key exists for capabilities or payment preference; custom service keys proposed in `docs/ens-records.md`.
+
+### 2026-12-04 — x402 on Hedera testnet, native HBAR (M3, live)
+Packages: `@x402/core` 2.33.0, `@x402/hedera` 2.33.0 (npm, latest on 2026-12-04). `@x402/hedera` pins `@hiero-ledger/sdk` 2.90.1 exactly, so the workspace now pins the same version (was 2.91.0) to keep one SDK copy.
+- Read from the installed package source, not assumed: the client builds a `TransferTransaction` (payer −amount, payTo +amount, asset `0.0.0` → HBAR transfer) whose transaction ID account is the facilitator's `feePayer`; the facilitator co-signs, pays the fee and submits. Settle returns that transaction ID.
+- Verify-only probe (no settle, no funds moved): both `https://x402.org/facilitator` and `https://api.testnet.blocky402.com` returned `isValid: true` for a native-HBAR payload.
+- Chosen facilitator: x402.org (`X402_FACILITATOR_URL`). Blocky402 is an untested-for-settlement alternative.
+- Live results: see evidence log, M3 rows and failure-path table.
+- The gate does not trust the facilitator's settle answer: it releases the resource only after the Mirror Node shows `SUCCESS` with payTo credited exactly the price, and records each transaction ID so it unlocks at most once.
+

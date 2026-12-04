@@ -15,8 +15,10 @@
     "m2": "tsx scripts/m2.ts"
   },
   "dependencies": {
-    "@hiero-ledger/sdk": "^2.91.0",
+    "@hiero-ledger/sdk": "2.90.1",
     "@onlyagents/shared": "workspace:^",
+    "@x402/core": "2.33.0",
+    "@x402/hedera": "2.33.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

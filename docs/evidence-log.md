@@ -8,6 +8,10 @@ Only enter independently verified evidence. Never add secrets or fabricated valu
 | 2026-12-03 19:27:26 UTC (consensus `1796326046.769913697`) | M2 test HCS audit event `TEST_TRANSFER` (`test: true`) | Hedera testnet | Research Agent `0.0.11717855` (submit key) | — | `0.0.11717855@1796326040.590846344` | [Topic](https://hashscan.io/testnet/topic/0.0.11717861) | `0.0.11717861` / seq 1 | No | Confirmed: Mirror Node message bytes match what was sent |
 | 2026-12-03 19:40:47 UTC (consensus `1796326847.907467938`) | Crash-safe payment check: test HBAR transfer with pre-journalled transaction ID. **Test only, not revenue or subcontract cost.** | Hedera testnet | `0.0.11717855` → `0.0.11717857` | 10000000 tinybars (0.1 HBAR); fee 198763 tinybars | `0.0.11717855@1796326840.374631472` | [HashScan](https://hashscan.io/testnet/transaction/1796326847.907467938) | — | No (builder-controlled accounts) | Confirmed: Mirror Node `SUCCESS`, valid start and 120 s duration match the journal entry |
 | 2026-12-03 19:40:53 UTC (consensus `1796326853.792123890`) | HCS test audit event `TEST_TRANSFER` (`test: true`) for the transfer above | Hedera testnet | Research Agent `0.0.11717855` (submit key) | — | `0.0.11717855@1796326847.682940277` | [Topic](https://hashscan.io/testnet/topic/0.0.11717861) | `0.0.11717861` / seq 2 | No | Confirmed: Mirror Node message bytes match what was sent |
+| 2026-12-04 08:41:43 UTC (consensus `1796373703.413292749`) | M3 x402 payment, first run: builder test payer → Research Agent via x402.org facilitator. **Test only, builder self-payment, not revenue.** | Hedera testnet | `0.0.10522353` → `0.0.11717855`; fee payer `0.0.9185802` (facilitator) | 1000000 tinybars (0.01 HBAR), asset `0.0.0`; fee 403982 tinybars paid by facilitator | `0.0.9185802@1796373695.060755467` | [HashScan](https://hashscan.io/testnet/transaction/1796373703.413292749) | — | No (builder-controlled payer) | Confirmed: Mirror Node `CRYPTOTRANSFER` / `SUCCESS`; payer −1000000, Research Agent +1000000 exactly |
+| 2026-12-04 08:41:47 UTC (consensus `1796373707.673270104`) | HCS test audit event `TEST_TRANSFER` (`test: true`) for the x402 payment above | Hedera testnet | Research Agent `0.0.11717855` (submit key) | — | `0.0.11717855@1796373702.772637341` | [Topic](https://hashscan.io/testnet/topic/0.0.11717861) | `0.0.11717861` / seq 3 | No | Confirmed: Mirror Node message bytes match what was sent |
+| 2026-12-04 08:45:07 UTC (consensus `1796373907.619126817`) | M3 x402 payment, re-run on the committed code. **Test only, builder self-payment, not revenue.** | Hedera testnet | `0.0.10522353` → `0.0.11717855`; fee payer `0.0.9185802` | 1000000 tinybars (0.01 HBAR), asset `0.0.0`; fee 403982 tinybars paid by facilitator | `0.0.9185802@1796373899.496160717` | [HashScan](https://hashscan.io/testnet/transaction/1796373907.619126817) | — | No (builder-controlled payer) | Confirmed: Mirror Node `SUCCESS`; payer −1000000, Research Agent +1000000 exactly |
+| 2026-12-04 08:45:14 UTC (consensus `1796373914.349510104`) | HCS test audit event `TEST_TRANSFER` (`test: true`) for the re-run | Hedera testnet | Research Agent `0.0.11717855` (submit key) | — | `0.0.11717855@1796373909.006120313` | [Topic](https://hashscan.io/testnet/topic/0.0.11717861) | `0.0.11717861` / seq 4 | No | Confirmed: Mirror Node message bytes match what was sent |
 
 ## ENS evidence
 ### Parent name
@@ -30,7 +34,7 @@ Verified independently from transaction receipts and live resolution, not from t
 ### Agent subnames
 | ENS subname | Network | Resolver | Records verified | Update transaction | Runtime resolution test |
 |---|---|---|---|---|---|
-| `research.onlyagents.eth` | Sepolia (ENSv2) | Parent's Permissioned Resolver `0x8F04564f3b0E4053c7685907eDfe9132c4C05526` (wildcard, no per-subname registration) | `class`, `agent-context`, `eth.onlyagents.capabilities` = `research-brief`, `eth.onlyagents.hedera-account` = `hedera:testnet:0.0.11717855`, `eth.onlyagents.payment` (x402 / exact / hedera:testnet / asset `0.0.0`, provisional). `agent-endpoint[web]` not set: no deployed API yet | [`0x4aa5579f…f705e9`](https://sepolia.etherscan.io/tx/0x4aa5579fff2fba854e64bdf6c0928345cb3915c3847603b0d2d531c4d8f705e9) (block 12265114, 2026-12-03 20:18:36 UTC) | Pass (2026-12-04): `pnpm ens resolve research` via Universal Resolver, records validated |
+| `research.onlyagents.eth` | Sepolia (ENSv2) | Parent's Permissioned Resolver `0x8F04564f3b0E4053c7685907eDfe9132c4C05526` (wildcard, no per-subname registration) | `class`, `agent-context`, `eth.onlyagents.capabilities` = `research-brief`, `eth.onlyagents.hedera-account` = `hedera:testnet:0.0.11717855`, `eth.onlyagents.payment` (x402 / exact / hedera:testnet / asset `0.0.0`; native HBAR settlement proven in M3). `agent-endpoint[web]` not set: no deployed API yet | [`0x4aa5579f…f705e9`](https://sepolia.etherscan.io/tx/0x4aa5579fff2fba854e64bdf6c0928345cb3915c3847603b0d2d531c4d8f705e9) (block 12265114, 2026-12-03 20:18:36 UTC) | Pass (2026-12-04): `pnpm ens resolve research` via Universal Resolver, records validated |
 | `data.onlyagents.eth` | Sepolia (ENSv2) | Same resolver | Same keys; capabilities `market-data`, hedera-account `hedera:testnet:0.0.11717857`; endpoint not set | Same transaction | Pass (2026-12-04): `pnpm ens resolve data` |
 
 Record-writing permission (Sepolia, all `SUCCESS`):
@@ -60,3 +64,13 @@ Record-writing permission (Sepolia, all `SUCCESS`):
 | HCS audit topic | [`0.0.11717861`](https://hashscan.io/testnet/topic/0.0.11717861) | admin: operator; submit: Research Agent | Memo "OnlyAgents audit log (testnet)". Only the Research Agent can publish. |
 
 All three were checked with direct Mirror Node REST queries (`/accounts`, `/transactions`, `/topics`) after creation, separately from the script's own checks. HashScan transaction links use the consensus timestamp; confirm they open correctly before using them in the submission.
+
+## x402 failure-path checks (M3, 2026-12-04, both runs)
+Run by `pnpm m3 proof` against the live x402.org facilitator; no funds moved in any of these.
+| Case | Result |
+|---|---|
+| Unpaid request | HTTP 402; challenge `exact` / `hedera:testnet` / asset `0.0.0` / 1000000 tinybars / payTo `0.0.11717855`, checked by the buyer against live ENS records of `research.onlyagents.eth` |
+| Payment signed by a key that does not control the payer account | Refused: facilitator `/verify` returned `invalid_exact_hedera_payload_signature_invalid`; never settled |
+| Correctly signed payment whose validity window started 10 min earlier | Refused by the gate as `expired` before the facilitator was called |
+| Same paid header sent again after success | Refused as `replayed`; facilitator not called again |
+

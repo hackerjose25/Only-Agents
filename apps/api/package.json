@@ -1,0 +1,27 @@
+{
+  "name": "@onlyagents/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "m3": "tsx scripts/m3.ts"
+  },
+  "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "@onlyagents/ens": "workspace:^",
+    "@onlyagents/hedera": "workspace:^",
+    "@onlyagents/shared": "workspace:^",
+    "@x402/core": "2.33.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
