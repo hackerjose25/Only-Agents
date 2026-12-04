@@ -7,7 +7,7 @@
  */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI } from "@google/genai";
 import { createSepoliaClient, resolveAgent, type AgentRecords } from "@onlyagents/ens";
 import {
   assertKeyControlsAccount,
@@ -26,7 +26,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { createRoutes } from "./app.js";
 import { HcsAuditLog } from "./audit-log.js";
 import { MarketSources } from "./market/sources.js";
-import { ClaudeBriefWriter } from "./research/inference.js";
+import { GeminiBriefWriter } from "./research/inference.js";
 import { JobStore, ResearchService } from "./research/job.js";
 import { createApiServer } from "./server.js";
 
@@ -72,6 +72,7 @@ async function main(): Promise<void> {
     "MIN_RETAINED_BALANCE_TINYBARS",
     "X402_FACILITATOR_URL",
     "LLM_API_KEY",
+    "LLM_BILLING_TIER",
     "PUBLIC_BASE_URL",
   ]);
   const base = env.PUBLIC_BASE_URL.replace(/\/+$/, "");
@@ -158,7 +159,10 @@ async function main(): Promise<void> {
     },
     dataPriceCapTinybars: DATA_PRICE_CAP_TINYBARS,
     journal,
-    writer: new ClaudeBriefWriter(new Anthropic({ apiKey: env.LLM_API_KEY })),
+    writer: new GeminiBriefWriter(
+      new GoogleGenAI({ apiKey: env.LLM_API_KEY }),
+      env.LLM_BILLING_TIER,
+    ),
     audit: new HcsAuditLog(client, mirror, env.HEDERA_HCS_TOPIC_ID, researchKey),
     jobs,
     builderAccounts: new Set([

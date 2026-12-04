@@ -76,12 +76,12 @@ class MemoryJournal implements PaymentJournal {
 }
 
 const usage = {
-  provider: "anthropic" as const,
-  model: "claude-opus-5-5",
+  provider: "google" as const,
+  model: "gemini-3.5-flash-lite",
   inputTokens: 900,
   outputTokens: 300,
-  providerRequestId: "msg_test",
-  costMicroUsd: 9600n,
+  providerRequestId: "resp_test",
+  costMicroUsd: 1020n,
 };
 
 describe("ResearchService", () => {
@@ -144,6 +144,7 @@ describe("ResearchService", () => {
       return Response.json(out.body, { status: 402, headers: out.headers });
     }) as typeof fetch;
     const writer: BriefWriter = opts.writer ?? {
+      costBasis: "test cost basis",
       write: () => Promise.resolve({ text: "Summary: test brief.", usage }),
     };
     return new ResearchService({
@@ -208,7 +209,7 @@ describe("ResearchService", () => {
     expect(events.every((e) => !e.test)).toBe(true);
     expect(events[2]).toMatchObject({
       assetId: "USD-micro",
-      amountBaseUnits: "9600",
+      amountBaseUnits: "1020",
       paymentRail: "offchain",
     });
     expect(refund).not.toHaveBeenCalled();
@@ -225,13 +226,16 @@ describe("ResearchService", () => {
 
   it("refunds the customer when inference fails, and still records the billed usage", async () => {
     const svc = await service({
-      writer: { write: () => Promise.reject(new InferenceError("refusal", usage)) },
+      writer: {
+        costBasis: "test cost basis",
+        write: () => Promise.reject(new InferenceError("refusal", usage)),
+      },
     });
     const err = await svc.run("HBAR", customerPayment()).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(JobFailedError);
     const job = (err as JobFailedError).job;
     expect(job.state).toBe("REFUNDED");
-    expect(job.inference?.costMicroUsd).toBe("9600");
+    expect(job.inference?.costMicroUsd).toBe("1020");
     expect(refund).toHaveBeenCalledOnce();
     await vi.waitFor(() => {
       expect(events.map((e) => e.eventType)).toEqual([
@@ -290,7 +294,10 @@ describe("ResearchService", () => {
   it("marks the job REFUND_FAILED when the refund itself fails", async () => {
     refund.mockImplementation(() => Promise.reject(new Error("network down")));
     const svc = await service({
-      writer: { write: () => Promise.reject(new InferenceError("down")) },
+      writer: {
+        costBasis: "test cost basis",
+        write: () => Promise.reject(new InferenceError("down")),
+      },
     });
     const err = (await svc
       .run("HBAR", customerPayment())

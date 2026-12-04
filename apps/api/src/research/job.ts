@@ -14,7 +14,7 @@ import { z } from "zod";
 import type { AuditSink, AuditStatus } from "../audit-log.js";
 import type { AssetSymbol } from "../market/assets.js";
 import { validateSnapshot, type MarketSnapshot } from "../market/snapshot.js";
-import { COST_BASIS, InferenceError, type BriefWriter, type InferenceUsage } from "./inference.js";
+import { InferenceError, type BriefWriter, type InferenceUsage } from "./inference.js";
 
 /**
  * One paid research job, run only after the customer's payment is confirmed on
@@ -295,7 +295,7 @@ export class ResearchService {
         amountBaseUnits: job.inference.costMicroUsd,
         assetId: "USD-micro",
         paymentRail: "offchain",
-        costBasis: COST_BASIS,
+        costBasis: this.deps.writer.costBasis,
         inference: {
           provider: job.inference.provider,
           model: job.inference.model,

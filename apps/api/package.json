@@ -17,7 +17,7 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.17.0",
+    "@google/genai": "3.6.1",
     "@hiero-ledger/sdk": "2.90.1",
     "@onlyagents/ens": "workspace:^",
     "@onlyagents/hedera": "workspace:^",

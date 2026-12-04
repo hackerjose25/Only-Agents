@@ -2,6 +2,15 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — Inference provider switched to Google Gemini
+- Context: the builder has no Anthropic API key; Gemini API is available.
+- Decision: model `gemini-3.5-flash-lite` (stable; cheapest Flash-Lite with verbatim pricing), `@google/genai` pinned 3.6.1 (3.7.0 was one day old). `ai.models.generateContent` with system instruction, `maxOutputTokens` 4000, thinking level LOW; anything but finish reason `STOP` fails the job and refunds the customer, with billed usage still recorded.
+- Decision (honest cost): new required `LLM_BILLING_TIER`. The Gemini free tier bills $0, so `free` records cost 0 with a cost basis saying so; `paid` records provider-reported tokens (prompt + tool-use prompt as input; candidates + thoughts as output) at $0.30/$2.50 per MTok, rounded up to the micro-USD. Recording list price on the free tier would present an estimate as a paid cost. Note: on the free tier Google may use content to improve its products; briefs are built only from public market data.
+- Sources: official pricing and models pages (ai.google.dev, now redirecting to aistudio.google.com), read 2026-12-04; SDK types read from the installed package.
+- Removed `@anthropic-ai/sdk`. Tests: 107 total (3 new cost tests); `pnpm check` passes.
+- Not verified live: no Gemini call made yet.
+- Next task: builder adds `LLM_API_KEY` and `LLM_BILLING_TIER` to `.env`; one live brief locally, then deploy.
+
 ## 2026-12-04 — M4–M7 services: Data Agent, Research Agent, refunds, ledger, buyer CLI
 - Context: the builder handed all product decisions to the coding agent after hackathon mentors did not answer the open questions; decisions below are made on that basis and can be revisited.
 - Decision (market): Hedera ecosystem tokens HBAR, SAUCE, PACK, USDC — listed by both data sources, relevant to the Hedera track. Asset IDs checked against the live CoinGecko and SaucerSwap APIs.

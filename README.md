@@ -34,7 +34,7 @@ Decided 2026-12-04 (reasons in [history.md](history.md)):
 | Customer price per brief | 2 HBAR = `200000000` tinybars, native HBAR (`0.0.0`) via x402 on `hedera:testnet` |
 | Data Agent's upstream data source | CoinGecko `/coins/markets` (keyless or demo key; attribution shown) and SaucerSwap `/tokens/{id}`; cross-source spread reported; quotes older than 15 minutes refused |
 | Data Agent price per request | 0.2 HBAR = `20000000` tinybars; the Research Agent refuses quotes above `30000000` |
-| Model provider and model | Anthropic `claude-opus-5-5`, effort `low`. Cost = provider-reported tokens × list price ($4 / $20 per million input/output tokens), billed off-chain in USD. No silent model fallback. |
+| Model provider and model | Google Gemini API, `gemini-3.5-flash-lite`, thinking level `LOW`. Tokens are provider-reported. Recorded cost depends on `LLM_BILLING_TIER`: `free` = $0 (the free tier bills nothing, so no list-price estimate is shown as a cost); `paid` = tokens × list price ($0.30 / $2.50 per million input/output tokens, thinking billed as output), billed off-chain in USD. No silent model fallback. |
 | Refund policy | Any failure after the customer's payment is confirmed (data purchase, stale data, model error) refunds the full price in HBAR to the paying account, verified on the Mirror Node. A failed refund is shown as `REFUND_FAILED`, never hidden. |
 
 ## Economics, honestly
@@ -87,7 +87,7 @@ pnpm check             # format check, lint, typecheck, tests, build
 
 Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
 
-Run the service locally (needs every key in `.env`, including `LLM_API_KEY` and an `https://` `PUBLIC_BASE_URL`; it refuses to start otherwise): `pnpm start`. Publish the endpoint in ENS once deployed: `pnpm ens write-records`. Buy a brief as a customer: `BUYER_ACCOUNT_ID=… BUYER_PRIVATE_KEY=… pnpm buy HBAR`. Deploy: `Dockerfile` and `render.yaml` (needs a paid instance for the persistent disk).
+Run the service locally (needs every key in `.env`, including `LLM_API_KEY`, `LLM_BILLING_TIER` and an `https://` `PUBLIC_BASE_URL`; it refuses to start otherwise): `pnpm start`. Publish the endpoint in ENS once deployed: `pnpm ens write-records`. Buy a brief as a customer: `BUYER_ACCOUNT_ID=… BUYER_PRIVATE_KEY=… pnpm buy HBAR`. Deploy: `Dockerfile` and `render.yaml` (needs a paid instance for the persistent disk).
 
 Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`), ENS agent records and validated discovery in `packages/ens` (`pnpm ens <command>`), the x402 payment gate and buyer in `packages/hedera`, and a minimal paid HTTP endpoint in `apps/api` (`pnpm m3 supported|proof`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 

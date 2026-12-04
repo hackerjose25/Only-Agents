@@ -75,6 +75,8 @@ export const envSchema = z.object({
   LLM_PROVIDER: optional(z.string().min(1)),
   LLM_MODEL: optional(z.string().min(1)),
   LLM_API_KEY: optional(secret),
+  /** Gemini API key tier: `free` bills $0 (recorded as 0); `paid` bills list price. */
+  LLM_BILLING_TIER: optional(z.enum(["free", "paid"])),
 
   // Data Agent upstream source
   DATA_SOURCE_API_KEY: optional(z.string().min(1)),

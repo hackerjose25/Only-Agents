@@ -1,6 +1,6 @@
 # AGENTS.md — Codex Repository Instructions
 
-Read `README.md`, `agent.md`, `hackathon.md`, `workstructure.md`, and `history.md` before significant work. The finalized project README is the product source of truth. These files explain how to implement it; never silently change its scope.
+Read `HANDOFF.md` first (current state and next tasks), then `README.md`, `agent.md`, `hackathon.md`, `workstructure.md`, and `history.md` before significant work. The finalized project README is the product source of truth. These files explain how to implement it; never silently change its scope.
 
 ## Product in one sentence
 OnlyAgents is an autonomous research business: a Research Agent sells paid briefs to external customers through x402 on Hedera, subcontracts market/price data from a Data Agent and pays it in HBAR, pays for its own metered inference, and exposes an evidence-backed revenue/cost ledger whose events are published to HCS. Both agents are discovered and verified through live ENS subnames on Sepolia.
