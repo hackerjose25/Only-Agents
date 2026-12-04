@@ -70,7 +70,24 @@ describe("MirrorClient", () => {
   it("fails closed on an unexpected response shape", async () => {
     await expect(client({ nope: true }).getAccount("0.0.1")).rejects.toThrow(/unexpected shape/);
   });
-  it("sums only outgoing transfers paid by the account, excluding fees", async () => {
+  it("counts x402 payments whose fee the facilitator paid", async () => {
+    const body = {
+      transactions: [
+        transfer({
+          transaction_id: "0.0.9009-1700000000-000000003",
+          transfers: [
+            { account: "0.0.1001", amount: -100 },
+            { account: "0.0.2002", amount: 100 },
+            { account: "0.0.9009", amount: -5 },
+            { account: "0.0.3", amount: 5 },
+          ],
+        }),
+      ],
+      links: { next: null },
+    };
+    await expect(client(body).getOutgoingTinybarsSince("0.0.1001", 0n)).resolves.toBe(100n);
+  });
+  it("sums only outgoing transfers, excluding fees", async () => {
     const body = {
       transactions: [
         transfer(),

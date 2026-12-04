@@ -1,0 +1,51 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec).
+# A persistent disk is required: DATA_DIR holds the x402 receipt store (replay
+# protection), the payment journal and the job store. Render disks need a paid
+# instance; the free plan's filesystem is wiped on every restart.
+services:
+  - type: web
+    runtime: docker
+    name: onlyagents
+    dockerfilePath: ./Dockerfile
+    plan: 0.5c-512mb
+    healthCheckPath: /health
+    disk:
+      name: onlyagents-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: HEDERA_NETWORK
+        value: testnet
+      - key: X402_FACILITATOR_URL
+        value: https://x402.org/facilitator
+      # Set in the dashboard on creation; never committed.
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: ENS_PARENT_NAME
+        sync: false
+      - key: HEDERA_OPERATOR_ID
+        sync: false
+      - key: HEDERA_RESEARCH_ACCOUNT_ID
+        sync: false
+      - key: HEDERA_RESEARCH_PRIVATE_KEY
+        sync: false
+      - key: HEDERA_DATA_ACCOUNT_ID
+        sync: false
+      - key: HEDERA_HCS_TOPIC_ID
+        sync: false
+      - key: SPEND_CAP_PER_REQUEST_TINYBARS
+        sync: false
+      - key: SPEND_CAP_DAILY_TINYBARS
+        sync: false
+      - key: MIN_RETAINED_BALANCE_TINYBARS
+        sync: false
+      - key: LEDGER_START_SECONDS
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: DATA_SOURCE_API_KEY
+        sync: false

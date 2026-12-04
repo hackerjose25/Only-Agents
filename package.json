@@ -16,7 +16,9 @@
     "check": "pnpm format:check && pnpm build && pnpm lint && pnpm typecheck && pnpm test",
     "m2": "pnpm --filter @onlyagents/shared build && pnpm --filter @onlyagents/hedera m2",
     "ens": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera build && pnpm --filter @onlyagents/ens ens",
-    "m3": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera --filter @onlyagents/ens build && pnpm --filter @onlyagents/api m3"
+    "m3": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera --filter @onlyagents/ens build && pnpm --filter @onlyagents/api m3",
+    "buy": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera --filter @onlyagents/ens build && pnpm --filter @onlyagents/api buy",
+    "start": "pnpm build && pnpm --filter @onlyagents/api start"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -186,11 +186,33 @@ async function main(): Promise<void> {
   log(
     `Facilitator ${env.X402_FACILITATOR_URL}: fee payer ${String(gate.requirements.extra["feePayer"])}`,
   );
-  const server = createApiServer({
-    gate,
-    paidPath: PAID_PATH,
-    onPaid: (receipt) => ({ resource: "x402-proof", test: true, paidWith: receipt.transactionId }),
-  });
+  const server = createApiServer([
+    {
+      method: "GET",
+      path: PAID_PATH,
+      handle: async (req) => {
+        const outcome = await gate.handle(req.header("payment-signature"));
+        switch (outcome.kind) {
+          case "paid":
+            return {
+              status: 200,
+              headers: outcome.headers,
+              json: { resource: "x402-proof", test: true, paidWith: outcome.receipt.transactionId },
+            };
+          case "unavailable":
+            return { status: 503, json: { error: "payment_service_unavailable" } };
+          case "rejected":
+            return {
+              status: 402,
+              headers: outcome.headers,
+              json: { ...outcome.body, detail: outcome.detail },
+            };
+          case "payment-required":
+            return { status: 402, headers: outcome.headers, json: outcome.body };
+        }
+      },
+    },
+  ]);
   await new Promise<void>((done) => server.listen(PORT, "127.0.0.1", done));
 
   try {

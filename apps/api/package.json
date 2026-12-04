@@ -12,14 +12,18 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "m3": "tsx scripts/m3.ts"
+    "m3": "tsx scripts/m3.ts",
+    "buy": "tsx scripts/buy.ts",
+    "start": "node dist/main.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "@hiero-ledger/sdk": "2.90.1",
     "@onlyagents/ens": "workspace:^",
     "@onlyagents/hedera": "workspace:^",
     "@onlyagents/shared": "workspace:^",
-    "@x402/core": "2.33.0"
+    "@x402/core": "2.33.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "tsx": "^4.23.15"

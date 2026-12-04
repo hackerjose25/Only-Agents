@@ -4,7 +4,7 @@
 
 A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
 
-> **Status: early build.** Project foundation is set up, both agents have live ENS records on Sepolia, the agents' Hedera testnet accounts and audit topic exist, and an x402 payment in native HBAR has been settled and independently verified on testnet (a builder test payment, not revenue). No external customer payments or agent services exist yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
+> **Status: built, not yet deployed.** Both agents have live ENS records on Sepolia, Hedera testnet accounts and an HCS audit topic. x402 payments in native HBAR are settled and independently verified on testnet (builder test payments, not revenue). The Research Agent and Data Agent services, the subcontracting flow, refunds and the public ledger are implemented and tested against fakes, but have **not** yet run live: they wait for a model API key and a public deployment. No external customer has paid yet. Every integration below is unverified until it appears in [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md) with real evidence.
 
 ## Why it matters
 Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
@@ -25,17 +25,17 @@ Agents can't run businesses unless other parties can **find** them, **trust** wh
 If ENS resolution, record checks, payment verification or a required chain service fails, the operation stops. There is no hardcoded fallback.
 
 ## Product definition
-These decisions are still open and must be filled in before M4/M5:
+Decided 2026-12-04 (reasons in [history.md](history.md)):
 
 | Decision | Value |
 |---|---|
-| Market covered by briefs | **TBD** |
-| What a brief contains | **TBD** |
-| Customer price per brief | **TBD** (asset and amount in base units) |
-| Data Agent's upstream data source | **TBD** (must be a real, citable source) |
-| Data Agent price per request | **TBD** (HBAR, in tinybars) |
-| Model provider and model | **TBD** |
-| Refund policy | Proposed default in [agent.md](agent.md#failure-and-refund-policy) (to be confirmed) |
+| Market covered by briefs | Hedera ecosystem tokens: HBAR, SAUCE, PACK, USDC |
+| What a brief contains | Under 220 words, from one market snapshot only: Summary, Price and range, Momentum, Liquidity and size, Source agreement, Caveats. Delivered with the snapshot, sources, attribution, limitations and payment evidence. Not financial advice. |
+| Customer price per brief | 2 HBAR = `200000000` tinybars, native HBAR (`0.0.0`) via x402 on `hedera:testnet` |
+| Data Agent's upstream data source | CoinGecko `/coins/markets` (keyless or demo key; attribution shown) and SaucerSwap `/tokens/{id}`; cross-source spread reported; quotes older than 15 minutes refused |
+| Data Agent price per request | 0.2 HBAR = `20000000` tinybars; the Research Agent refuses quotes above `30000000` |
+| Model provider and model | Anthropic `claude-opus-5-5`, effort `low`. Cost = provider-reported tokens × list price ($4 / $20 per million input/output tokens), billed off-chain in USD. No silent model fallback. |
+| Refund policy | Any failure after the customer's payment is confirmed (data purchase, stale data, model error) refunds the full price in HBAR to the paying account, verified on the Mirror Node. A failed refund is shown as `REFUND_FAILED`, never hidden. |
 
 ## Economics, honestly
 - **Revenue** is counted only when a verified payment from an external customer is received. Payments the builders make to themselves don't count.
@@ -87,6 +87,8 @@ pnpm check             # format check, lint, typecheck, tests, build
 
 Individual scripts: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
 
+Run the service locally (needs every key in `.env`, including `LLM_API_KEY` and an `https://` `PUBLIC_BASE_URL`; it refuses to start otherwise): `pnpm start`. Publish the endpoint in ENS once deployed: `pnpm ens write-records`. Buy a brief as a customer: `BUYER_ACCOUNT_ID=… BUYER_PRIVATE_KEY=… pnpm buy HBAR`. Deploy: `Dockerfile` and `render.yaml` (needs a paid instance for the persistent disk).
+
 Code so far: environment validation in `packages/shared`, and Hedera accounts, payments, Mirror Node checks and HCS audit events in `packages/hedera` (`pnpm m2 <command>`), ENS agent records and validated discovery in `packages/ens` (`pnpm ens <command>`), the x402 payment gate and buyer in `packages/hedera`, and a minimal paid HTTP endpoint in `apps/api` (`pnpm m3 supported|proof`; see `history.md`). Environment validation refuses `HEDERA_NETWORK=mainnet`, requires integer tinybar amounts, and never prints secret values in errors.
 
 ## Progress
@@ -96,11 +98,11 @@ Code so far: environment validation in `packages/shared`, and Hedera accounts, p
 | M1 ENS live identity | Mostly done (2026-12-04): `research.onlyagents.eth` and `data.onlyagents.eth` carry live, validated records with their Hedera accounts; `agent-endpoint[web]` waits for deployed APIs |
 | M2 Hedera accounts and HCS | Done (2026-12-04): agent accounts, audit topic, verified test transfer and HCS event; payments are crash-safe (journalled transaction ID, reconcile before retry) |
 | M3 x402 payment proof | Done (2026-12-04): native HBAR via the x402.org facilitator on `hedera:testnet`; paid, wrong-key, expired and replayed cases verified live (builder test payment, not revenue) |
-| M4 Data Agent subcontracting | Not started |
-| M5 Customer revenue and inference metering | Not started |
-| M6 Ledger and HCS audit | Not started |
-| M7 Customer experience and hardening | Not started |
-| M8 Deploy, demo, submit | Not started |
+| M4 Data Agent subcontracting | Built and tested against fakes (2026-12-04); live run waits for deployment |
+| M5 Customer revenue and inference metering | Built and tested against fakes (2026-12-04); waits for a model API key, deployment and an external customer |
+| M6 Ledger and HCS audit | Built (2026-12-04): ledger rebuilt from HCS + Mirror Node on every request; no live job events yet |
+| M7 Customer experience and hardening | Built (2026-12-04): web page, `pnpm buy` CLI, refunds, spend caps |
+| M8 Deploy, demo, submit | Deployment files ready; not deployed |
 
 ## License
 [MIT](LICENSE)

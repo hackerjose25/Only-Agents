@@ -5,6 +5,7 @@
  *   pnpm ens status           manager address, Sepolia balance, ROLE_SET_TEXT, resolvers
  *   pnpm ens grant-page       local page for the name owner to grant ROLE_SET_TEXT and send gas
  *   pnpm ens write-records    write research/data agent records in one transaction, then read back
+ *                             (includes agent-endpoint[web] = PUBLIC_BASE_URL/research|/data when set)
  *   pnpm ens resolve <label>  discover an agent from live ENS and validate its records
  *
  * The manager key is a fresh, test-only key. It only ever gets ROLE_SET_TEXT on the
@@ -192,6 +193,14 @@ async function main(): Promise<void> {
         if (!account || account.deleted) throw new Error(`Hedera account ${id} not found`);
       }
 
+      // The live endpoint is published only once the service is deployed (PUBLIC_BASE_URL).
+      const base = env.PUBLIC_BASE_URL?.replace(/\/+$/, "");
+      if (base !== undefined && !base.startsWith("https://"))
+        throw new Error("PUBLIC_BASE_URL must be https:// to publish as agent-endpoint[web]");
+      const endpoint = (path: string) => (base === undefined ? {} : { endpoint: `${base}${path}` });
+      if (base === undefined)
+        log("PUBLIC_BASE_URL is not set: agent-endpoint[web] left unchanged.");
+
       const account = managerAccount(env);
       const keys = recordKeys(parent);
       const resolver = await getResolver(client, parent);
@@ -205,6 +214,7 @@ async function main(): Promise<void> {
           records: buildAgentRecords(`research.${parent}`, keys, {
             context:
               "OnlyAgents Research Agent (testnet). Sells paid research briefs to outside customers via x402 on Hedera.",
+            ...endpoint("/research"),
             capabilities: ["research-brief"],
             hederaAccountId: h.HEDERA_RESEARCH_ACCOUNT_ID,
             payment: PAYMENT,
@@ -215,6 +225,7 @@ async function main(): Promise<void> {
           records: buildAgentRecords(`data.${parent}`, keys, {
             context:
               "OnlyAgents Data Agent (testnet). Sells market and price data to the Research Agent for HBAR.",
+            ...endpoint("/data"),
             capabilities: ["market-data"],
             hederaAccountId: h.HEDERA_DATA_ACCOUNT_ID,
             payment: PAYMENT,

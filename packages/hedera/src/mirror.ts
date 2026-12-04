@@ -112,32 +112,78 @@ export class MirrorClient {
     return body?.transactions[0];
   }
 
+  /** Follow `links.next` pages; fails closed past `maxPages`. */
+  private async paginate<T>(
+    firstPath: string,
+    itemsOf: (body: unknown) => readonly T[] | undefined,
+    pageSchema: z.ZodType,
+    maxPages = 50,
+  ): Promise<T[]> {
+    const items: T[] = [];
+    let path: string | null = firstPath;
+    for (let page = 0; path !== null; page++) {
+      if (page >= maxPages) throw new MirrorNodeError(`Too many pages for ${firstPath}`);
+      const body: unknown = await this.get(path, pageSchema);
+      if (body === undefined) break;
+      items.push(...(itemsOf(body) ?? []));
+      path = (body as { links: { next: string | null } }).links.next;
+    }
+    return items;
+  }
+
   /**
-   * Total HBAR the account sent in successful crypto transfers since `sinceSeconds`
-   * (Unix seconds), excluding network fees. Used for the daily spend cap, so the
-   * cap is based on the network's record rather than a local counter.
+   * Successful crypto transfers involving the account since `sinceSeconds` (Unix
+   * seconds), oldest first. Includes transfers whose transaction ID belongs to
+   * another account, such as x402 payments where the facilitator is the fee payer.
    */
-  async getOutgoingTinybarsSince(accountId: string, sinceSeconds: bigint): Promise<bigint> {
-    const listSchema = z.object({
+  listCryptoTransfers(accountId: string, sinceSeconds: bigint): Promise<MirrorTransaction[]> {
+    return this.listTransactions(accountId, sinceSeconds, "cryptotransfer");
+  }
+
+  /** Successful transactions of any (or one) type involving the account, oldest first. */
+  listTransactions(
+    accountId: string,
+    sinceSeconds: bigint,
+    type?: "cryptotransfer" | "consensussubmitmessage",
+  ): Promise<MirrorTransaction[]> {
+    const pageSchema = z.object({
       transactions: z.array(transactionSchema.shape.transactions.element),
       links: z.object({ next: z.string().nullable() }),
     });
-    let path: string | null =
-      `/api/v1/transactions?account.id=${accountId}&transactiontype=cryptotransfer` +
-      `&result=success&timestamp=gte:${sinceSeconds.toString()}&limit=100&order=asc`;
+    return this.paginate(
+      `/api/v1/transactions?account.id=${accountId}` +
+        (type ? `&transactiontype=${type}` : "") +
+        `&result=success&timestamp=gte:${sinceSeconds.toString()}&limit=100&order=asc`,
+      (body) => (body as z.infer<typeof pageSchema>).transactions,
+      pageSchema,
+    );
+  }
+
+  /** All messages of a topic, oldest first. */
+  listTopicMessages(topicId: string, maxPages = 50): Promise<MirrorTopicMessage[]> {
+    const pageSchema = z.object({
+      messages: z.array(topicMessageSchema),
+      links: z.object({ next: z.string().nullable() }),
+    });
+    return this.paginate(
+      `/api/v1/topics/${topicId}/messages?limit=100&order=asc`,
+      (body) => (body as z.infer<typeof pageSchema>).messages,
+      pageSchema,
+      maxPages,
+    );
+  }
+
+  /**
+   * Total HBAR the account sent in successful crypto transfers since `sinceSeconds`
+   * (Unix seconds), excluding network fees it paid. Used for the daily spend cap, so
+   * the cap is based on the network's record rather than a local counter. Counts
+   * transfers whose fee someone else paid (x402 facilitator) too.
+   */
+  async getOutgoingTinybarsSince(accountId: string, sinceSeconds: bigint): Promise<bigint> {
     let total = 0n;
-    for (let page = 0; path !== null; page++) {
-      if (page >= 50) throw new MirrorNodeError("Too many pages while summing daily spend");
-      const body: z.infer<typeof listSchema> | undefined = await this.get(path, listSchema);
-      if (!body) break;
-      for (const tx of body.transactions) {
-        const net = tx.transfers
-          .filter((t) => t.account === accountId)
-          .reduce((sum, t) => sum + BigInt(t.amount), 0n);
-        const outgoing = -net - BigInt(tx.charged_tx_fee);
-        if (outgoing > 0n && tx.transaction_id.startsWith(`${accountId}-`)) total += outgoing;
-      }
-      path = body.links.next;
+    for (const tx of await this.listCryptoTransfers(accountId, sinceSeconds)) {
+      const outgoing = -netTinybars(tx, accountId) - feePaidBy(tx, accountId);
+      if (outgoing > 0n) total += outgoing;
     }
     return total;
   }
@@ -189,4 +235,24 @@ export function verifyHbarTransfer(
     return { ok: false, reason: "payer was not debited the expected amount" };
   }
   return { ok: true };
+}
+
+/** Net HBAR change of `accountId` in a transaction, including any fee it paid. */
+export function netTinybars(tx: MirrorTransaction, accountId: string): bigint {
+  return tx.transfers
+    .filter((t) => t.account === accountId)
+    .reduce((sum, t) => sum + BigInt(t.amount), 0n);
+}
+
+/** Network fee charged to `accountId`, if its account is the transaction's payer. */
+export function feePaidBy(tx: MirrorTransaction, accountId: string): bigint {
+  return tx.transaction_id.startsWith(`${accountId}-`) ? BigInt(tx.charged_tx_fee) : 0n;
+}
+
+/** SDK-form transaction ID (`0.0.1@1.2`) from the Mirror Node form (`0.0.1-1-000000002`). */
+export function fromMirrorTransactionId(mirrorId: string): string {
+  const match = /^(\d+\.\d+\.\d+)-(\d+)-(\d+)$/.exec(mirrorId);
+  if (!match) throw new MirrorNodeError(`Unrecognised Mirror Node transaction ID: ${mirrorId}`);
+  const [, account, seconds, nanos] = match as unknown as [string, string, string, string];
+  return `${account}@${seconds}.${nanos}`;
 }

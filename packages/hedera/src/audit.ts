@@ -10,6 +10,7 @@ export const auditEventSchema = z.strictObject({
   eventId: z.uuid(),
   eventType: z.enum([
     "CUSTOMER_REVENUE",
+    "CUSTOMER_REFUND",
     "DATA_SUBCONTRACT_COST",
     "INFERENCE_USAGE",
     "OTHER_INPUT_COST",
@@ -33,6 +34,23 @@ export const auditEventSchema = z.strictObject({
   assetId: z.string().max(64).optional(),
   transactionId: z.string().max(64).optional(),
   paymentRail: z.enum(["hedera", "offchain"]).optional(),
+  /** Links the events of one paid research job. */
+  jobId: z.uuid().optional(),
+  /**
+   * Off-chain inference usage, as reported by the provider's API response. With
+   * eventType INFERENCE_USAGE, `amountBaseUnits` is micro-USD (1e-6 USD) computed
+   * from these token counts at the published list price named in `costBasis`.
+   */
+  inference: z
+    .strictObject({
+      provider: z.string().max(40),
+      model: z.string().max(80),
+      inputTokens: z.number().int().nonnegative(),
+      outputTokens: z.number().int().nonnegative(),
+      providerRequestId: z.string().max(120),
+    })
+    .optional(),
+  costBasis: z.string().max(200).optional(),
   /** True for test events that must never count as revenue or cost. */
   test: z.boolean(),
 });

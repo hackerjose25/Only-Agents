@@ -1,70 +1,90 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { X402Gate, X402PaidReceipt } from "@onlyagents/hedera";
+import { createServer, type Server, type ServerResponse } from "node:http";
 
 /**
- * Minimal HTTP API. One paid route, gated by x402; everything else is 404.
- * Payment headers are never logged.
+ * Minimal HTTP router. Handlers return a status, headers and a JSON or HTML
+ * body. Payment headers are never logged. Any handler error is a 500 with no
+ * internal detail.
  */
 
-export interface ApiServerOptions {
-  readonly gate: X402Gate;
-  /** Path of the paid resource, e.g. `/v1/x402-proof`. */
-  readonly paidPath: string;
-  /** Produce the resource for a payment the gate has confirmed on the Mirror Node. */
-  readonly onPaid: (receipt: X402PaidReceipt) => unknown;
+export interface ApiRequest {
+  readonly method: string;
+  readonly url: URL;
+  readonly header: (name: string) => string | undefined;
+}
+
+export interface ApiResponse {
+  readonly status: number;
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly json?: unknown;
+  readonly html?: string;
+}
+
+export interface Route {
+  readonly method: "GET";
+  /** Exact path, or a prefix ending in `/*`. */
+  readonly path: string;
+  readonly handle: (req: ApiRequest) => Promise<ApiResponse>;
 }
 
 const EXPOSED_HEADERS = "PAYMENT-REQUIRED, PAYMENT-RESPONSE";
 
-function sendJson(
-  res: ServerResponse,
-  status: number,
-  body: unknown,
-  headers: Readonly<Record<string, string>> = {},
-): void {
-  res.writeHead(status, {
-    "content-type": "application/json; charset=utf-8",
+const stringify = (body: unknown) =>
+  JSON.stringify(body, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v), 2);
+
+function send(res: ServerResponse, out: ApiResponse): void {
+  const isHtml = out.html !== undefined;
+  res.writeHead(out.status, {
+    "content-type": isHtml ? "text/html; charset=utf-8" : "application/json; charset=utf-8",
     "cache-control": "no-store",
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "PAYMENT-SIGNATURE, Content-Type",
     "access-control-expose-headers": EXPOSED_HEADERS,
-    ...headers,
+    "x-content-type-options": "nosniff",
+    ...(isHtml
+      ? {
+          "content-security-policy":
+            "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'",
+        }
+      : {}),
+    ...out.headers,
   });
-  res.end(JSON.stringify(body, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v)));
+  res.end(isHtml ? out.html : stringify(out.json ?? {}));
 }
 
-async function route(options: ApiServerOptions, req: IncomingMessage, res: ServerResponse) {
-  const path = new URL(req.url ?? "/", "http://localhost").pathname;
-  if (path !== options.paidPath) {
-    sendJson(res, 404, { error: "not_found" });
-    return;
-  }
-  if (req.method !== "GET") {
-    sendJson(res, 405, { error: "method_not_allowed" });
-    return;
-  }
-
-  const header = req.headers["payment-signature"];
-  const outcome = await options.gate.handle(Array.isArray(header) ? header[0] : header);
-  switch (outcome.kind) {
-    case "payment-required":
-      sendJson(res, 402, outcome.body, outcome.headers);
-      return;
-    case "rejected":
-      sendJson(res, 402, { ...outcome.body, detail: outcome.detail }, outcome.headers);
-      return;
-    case "unavailable":
-      sendJson(res, 503, { error: "payment_service_unavailable", detail: outcome.detail });
-      return;
-    case "paid":
-      sendJson(res, 200, options.onPaid(outcome.receipt), outcome.headers);
-      return;
-  }
+function match(route: Route, path: string): boolean {
+  return route.path.endsWith("/*")
+    ? path.startsWith(route.path.slice(0, -1)) && path.length > route.path.length - 1
+    : path === route.path;
 }
 
-export function createApiServer(options: ApiServerOptions): Server {
+export function createApiServer(routes: readonly Route[]): Server {
   return createServer((req, res) => {
-    route(options, req, res).catch(() => {
-      if (!res.headersSent) sendJson(res, 500, { error: "internal_error" });
-      else res.end();
-    });
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (req.method === "OPTIONS") {
+      send(res, { status: 204 });
+      return;
+    }
+    const route = routes.find((r) => match(r, url.pathname));
+    if (!route) {
+      send(res, { status: 404, json: { error: "not_found" } });
+      return;
+    }
+    if (req.method !== route.method) {
+      send(res, { status: 405, json: { error: "method_not_allowed" } });
+      return;
+    }
+    const header = (name: string) => {
+      const value = req.headers[name.toLowerCase()];
+      return Array.isArray(value) ? value[0] : value;
+    };
+    route
+      .handle({ method: req.method, url, header })
+      .then((out) => {
+        send(res, out);
+      })
+      .catch(() => {
+        if (!res.headersSent) send(res, { status: 500, json: { error: "internal_error" } });
+        else res.end();
+      });
   });
 }

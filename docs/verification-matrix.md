@@ -15,9 +15,9 @@ Statuses: `UNKNOWN`, `DOCS_VERIFIED`, `TESTNET_VERIFIED`, `BLOCKED`, `NOT_IN_SCO
 | HBAR subcontract transfer | HashScan transaction and Mirror Node confirmation | TESTNET_VERIFIED for a test transfer under spend policy (2026-12-03); real paid data subcontract is M4 |
 | Payment idempotency / crash recovery | Unit tests for each journal state plus a live transfer with a pre-journalled transaction ID | TESTNET_VERIFIED (2026-12-04): `0.0.11717855@1796326840.374631472`; single-process journal only |
 | HCS publish and read | Topic ID, transaction/sequence evidence and readback | TESTNET_VERIFIED (2026-12-03): topic `0.0.11717861`, seq 1 read back byte-for-byte |
-| Inference metering | Provider usage/charge evidence and documented billing rail | UNKNOWN |
+| Inference metering | Provider usage/charge evidence and documented billing rail | DOCS_VERIFIED (2026-12-04): `claude-opus-5-5` list price $4/$20 per MTok from platform.claude.com pricing page; cost computed from the response's `usage` in integer micro-USD, labelled off-chain. No live call yet (no API key) |
 | External customer eligibility | Counterparty evidence and official track rules | UNKNOWN |
-| Currency-safe profitability | Accounting policy and unit tests | UNKNOWN |
+| Currency-safe profitability | Accounting policy and unit tests | DOCS_VERIFIED (2026-12-04): ledger keeps tinybars and micro-USD separate, never sums them, separates builder test jobs from external jobs, re-verifies every HBAR line on the Mirror Node; unit tests in `apps/api/src/ledger.test.ts`. No live jobs yet |
 | Smartest DeFi protocol/action | Official eligibility and executed testnet evidence | NOT_IN_SCOPE |
 | Bloxchain supported network | Official supported-network list and deployment docs | NOT_IN_SCOPE |
 
