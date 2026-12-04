@@ -20,4 +20,5 @@ credentials/
 *.db
 
 # Local payment journal (attempt state, not proof of payment)
-.data/
+data/
+.data

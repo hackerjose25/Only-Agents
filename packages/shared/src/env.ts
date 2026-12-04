@@ -83,8 +83,8 @@ export const envSchema = z.object({
 
   // Application
   DATABASE_URL: optional(anyUrl),
-  /** Public base URL of the deployed API, e.g. https://onlyagents.example.com */
-  PUBLIC_BASE_URL: optional(anyUrl),
+  /** Public HTTPS base URL of the deployed API, e.g. https://onlyagents.example.com */
+  PUBLIC_BASE_URL: optional(httpsUrl),
   PORT: optional(z.string().regex(/^\d{2,5}$/, "must be a port number")),
   /** Unix seconds; the ledger counts the Research Agent's network fees from here. */
   LEDGER_START_SECONDS: optional(z.string().regex(/^\d+$/, "must be Unix seconds")),

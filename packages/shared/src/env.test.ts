@@ -42,6 +42,12 @@ describe("loadEnv", () => {
     ).toThrow(/X402_FACILITATOR_URL/);
   });
 
+  it("rejects a non-HTTPS public API URL", () => {
+    expect(() =>
+      loadEnv({ HEDERA_NETWORK: "testnet", PUBLIC_BASE_URL: "http://localhost:8080" }),
+    ).toThrow(/PUBLIC_BASE_URL/);
+  });
+
   it("accepts the registered parent ENS name format", () => {
     const env = loadEnv({ HEDERA_NETWORK: "testnet", ENS_PARENT_NAME: "onlyagents.eth" });
     expect(env.ENS_PARENT_NAME).toBe("onlyagents.eth");

@@ -45,6 +45,9 @@ Record-writing permission (Sepolia, all `SUCCESS`):
 | Manager writes 10 text records in one `multicall` | [`0x4aa5579f…f705e9`](https://sepolia.etherscan.io/tx/0x4aa5579fff2fba854e64bdf6c0928345cb3915c3847603b0d2d531c4d8f705e9) (block 12265114, 2026-12-03 20:18:36 UTC) | Gas used 2944494 |
 
 ## Demo evidence
+- M8 deployment artifact: 2026-12-04, Docker image `onlyagents:deploy-check` built successfully locally; temporary container health `/health` 200. Render deployment and HTTPS public URL not created.
+- Live local HTTPS smoke check: 2026-12-04; temporary Cloudflare Quick Tunnel, stopped after verification; `/agents` 200, ENS live resolution matched, `/ledger` 503 with no evidence, `/data/snapshot` 400 before payment; not ENS-published or claimed as deployment.
+- Live inference smoke check: real HBAR snapshot at `2026-12-04T17:27:50.544Z`; Google Gemini `gemini-3.5-flash-lite`, response ID `FvgSa7fqMOaD694Pya_QyA4`, finish `STOP`, 531 input / 255 output tokens, free tier 0 micro-USD off-chain. No HBAR inference payment, customer brief or paid revenue.
 - Live demo URL:
 - Research Agent ENS:
 - Data Agent ENS:

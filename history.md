@@ -2,6 +2,20 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-04 — Render M8 deployment artifact verified
+- Official docs: Render Docker deployments and Blueprint persistent disks were checked; a paid instance is required for `/var/data` persistence.
+- Implemented: selected Render testnet deployment in the handoff and retained the existing `Dockerfile`/`render.yaml` as the deployment artifact.
+- Verified locally: `docker build -t onlyagents:deploy-check .` completed successfully; a container started with a runtime-only `.env`, mounted temporary `/var/data`, placeholder HTTPS `PUBLIC_BASE_URL`, and `/health` returned 200 `{"ok":true}`.
+- Push-ready adjustment: excluded local `data/` in `.dockerignore` so prior journal/receipt state and `.env` are never shipped in the image. `render.yaml` remains the Blueprint entry point; secret values stay dashboard-only.
+- Limitation: no Render account/API credentials or persistent disk service were created by this session. No service URL or ENS endpoint was published.
+
+## 2026-12-04 — Live Gemini smoke check and local prior-state handoff
+- Context: the local `.env` is present and `LLM_BILLING_TIER=free`; the existing tunnel launcher and temporary Cloudflare Quick Tunnel are available.
+- Live check: fetched a real HBAR market snapshot, called `gemini-3.5-flash-lite` once through `@google/genai`, received `finish STOP`, provider response ID `FvgSa7fqMOaD694Pya_QyA4`, 531 input tokens and 255 output tokens, produced a 125-word brief, and recorded 0 micro-USD. No on-chain payment or customer brief was created.
+- Evidence: temporary HTTPS startup `/agents` returned 200 and runtime ENS resolution matched the two live Sepolia subnames; `/ledger` 503 and `/data/snapshot` 400 remained truthful before payment/work.
+- Local state: copied `x402-receipts.json` and `payments.json` supplied at private local paths into Git-ignored `data/`; linked `.data` to `data/` for compatibility with the existing default. These files are attempt state, not payment proof.
+- Limitation: the Quick Tunnel was temporary and stopped after the check; it was not written to ENS or represented as a deployed endpoint.
+
 ## 2026-12-04 — Inference provider switched to Google Gemini
 - Context: the builder has no Anthropic API key; Gemini API is available.
 - Decision: model `gemini-3.5-flash-lite` (stable; cheapest Flash-Lite with verbatim pricing), `@google/genai` pinned 3.6.1 (3.7.0 was one day old). `ai.models.generateContent` with system instruction, `maxOutputTokens` 4000, thinking level LOW; anything but finish reason `STOP` fails the job and refunds the customer, with billed usage still recorded.

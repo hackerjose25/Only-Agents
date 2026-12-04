@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check": "pnpm format:check && pnpm build && pnpm lint && pnpm typecheck && pnpm test",
+    "dev": "pnpm build && node scripts/dev.mjs",
     "m2": "pnpm --filter @onlyagents/shared build && pnpm --filter @onlyagents/hedera m2",
     "ens": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera build && pnpm --filter @onlyagents/ens ens",
     "m3": "pnpm --filter @onlyagents/shared --filter @onlyagents/hedera --filter @onlyagents/ens build && pnpm --filter @onlyagents/api m3",
