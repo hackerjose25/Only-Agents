@@ -2,6 +2,17 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-06 — Live browser checkout, Mirror Node query fix, submission docs
+- After the exact-body signing fix, a HashPack browser payment settled: `0.0.9185802@1796548100.536577170`, 2 HBAR from builder test account `0.0.10522353`, Mirror Node `SUCCESS`; the 0.2 HBAR Data Agent payment was confirmed and the job was `DELIVERED`. Checkout test, not external revenue.
+- The browser then failed its own Mirror Node check: `/api/v1/transactions/{id}?transactiontype=cryptotransfer` returns HTTP 400. Removed the unsupported filter in `apps/web/src/checkout.ts`.
+- `scripts/dev.mjs`: on Windows, Node refuses to spawn `pnpm.cmd` without a shell (`spawn EINVAL`); added `shell` for win32 only.
+- Added `docs/business-model.md` (Lean Canvas, unit economics) and `docs/roadmap.md` (roadmap, go-to-market, feedback cycles), and README "What's new" and "Network impact" sections. No market-size or traction figures were invented.
+
+## 2026-12-06 — Fix root cause of browser payer-signature rejection
+- Reproduced locally with no wallet or payment: for a single-node frozen transfer, WalletConnect 2.1.3 `DAppSigner.signTransaction()` sends the wallet a body re-encoded through `_makeTransactionBody()` and its protobuf writer (66 bytes), which omits default fields the SDK writes out in the frozen `bodyBytes` (90 bytes). The wallet signs the re-encoded bytes; the signature is attached to the SDK bytes, so the x402 verifier (and the network) can never accept it. This explains `invalid_exact_hedera_payload_signature_invalid` on every browser attempt.
+- `apps/web/src/wallet.ts` no longer calls `signTransaction()`. New `signExactBodyWithWallet()` freezes for one node, sends the exact `bodyBytes` through `hedera_signTransaction`, and merges the returned signature map into that same body. Fails closed on multi-node transactions or an empty signature map.
+- Tests: a test-only wallet with an ephemeral key signs what it receives and `PublicKey.verifyTransaction()` (the verifier's check) passes; a test pins the encoding mismatch. `pnpm check` passes (132 tests). Live HashPack settlement is still unverified; no payment was sent.
+
 ## 2026-12-06 — Fix duplicate WalletConnect initialization and expose verifier diagnostics
 - The latest attempt after the single-node signing change still failed before settlement: receipt `0.0.9185802@1796541950.388105923` is `FAILED` with `invalid_exact_hedera_payload_signature_invalid`; testnet Mirror Node returned `Not found`.
 - Browser console showed `WalletConnect Core is already initialized` and a relay session request without listeners. `connectWallet()` called `DAppConnector.init()` on initial connection and again before payment; changed it to share one initialization promise and reset on initialization failure.

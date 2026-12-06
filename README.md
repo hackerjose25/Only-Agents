@@ -4,13 +4,19 @@
 
 A Research Agent sells paid research briefs to external customers through x402 on Hedera. To produce each brief it hires a Data Agent for market/price data and pays it in HBAR, pays for its own metered model inference, and publishes an evidence-backed revenue/cost ledger to the Hedera Consensus Service (HCS). Both agents are discovered and verified at runtime through live ENS subnames on Sepolia.
 
-> **Status: local end-to-end paid happy path verified; no permanent deployment.** Both agents have live ENS records on Sepolia, Hedera testnet accounts and an HCS audit topic. Temporary `agent-endpoint[web]` records point to the local Cloudflare Quick Tunnel; they stop working when the tunnel ends. One brief was purchased by a user-confirmed independent customer: the 2 HBAR payment and 0.2 HBAR Data Agent subcontract were independently confirmed, the brief was delivered, and HCS recorded the events. The ledger counts the verified buyer payment as external revenue; customer independence is based on the user's confirmation, since account ownership is not established by the transfer record. Gemini usage was on the free tier (0 USD cost). Browser-wallet checkout has unresolved live signature rejection: a multi-node signing mismatch was found and a single-node workaround passes local verification, but the latest HashPack attempt still failed facilitator verification. Duplicate WalletConnect initialization was also found and fixed; live checkout remains unverified. Localhost is permitted by Reown; other app origins need to be allowlisted. No paid-tier inference charge, live refund, or permanent deployment has been verified. See [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md).
+> **Status: local end-to-end paid happy path verified; no permanent deployment.** Both agents have live ENS records on Sepolia, Hedera testnet accounts and an HCS audit topic. Temporary `agent-endpoint[web]` records point to the local Cloudflare Quick Tunnel; they stop working when the tunnel ends. One brief was purchased by a user-confirmed independent customer: the 2 HBAR payment and 0.2 HBAR Data Agent subcontract were independently confirmed, the brief was delivered, and HCS recorded the events. The ledger counts the verified buyer payment as external revenue; customer independence is based on the user's confirmation, since account ownership is not established by the transfer record. Gemini usage was on the free tier (0 USD cost). Browser-wallet checkout with HashPack now settles live (2026-12-06): a 2 HBAR payment from a builder test account was confirmed and its brief delivered, after fixing a WalletConnect signing bug (the wallet was signing a re-encoded transaction body). That payment is a checkout test, not external revenue. Localhost is permitted by Reown; other app origins need to be allowlisted. No paid-tier inference charge, live refund, or permanent deployment has been verified. See [docs/verification-matrix.md](docs/verification-matrix.md) and [docs/evidence-log.md](docs/evidence-log.md).
 
 ## Why it matters
 Agents can't run businesses unless other parties can **find** them, **trust** who they are, and **check** what they earned and spent.
 - **ENS** gives each agent a name. Its endpoint, capabilities, Hedera account and payment preference are read from live records before anyone pays it.
 - **Hedera** settles the payments: the customer pays the Research Agent through x402, and the Research Agent pays the Data Agent in HBAR.
 - **HCS** keeps an ordered, public audit trail of business events, each linked to the underlying transaction.
+
+## What's new
+Most "agent marketplace" projects list agents and leave trust to the buyer. OnlyAgents is a single agent business that can be checked end to end:
+- **Verify before paying.** The customer, and the Research Agent when it hires the Data Agent, resolve live ENS records and refuse to pay if they don't check out.
+- **Agents pay agents.** The Research Agent buys its own inputs in HBAR under fixed spending limits. Every payment is confirmed on the Mirror Node before work continues.
+- **Open books.** Each revenue and cost line links to a Hedera transaction and an HCS event, so anyone can check whether the agent is actually profitable.
 
 ## The business loop
 1. A customer resolves the Research Agent's ENS name and checks its records.
@@ -45,6 +51,11 @@ Decided 2026-12-04 (reasons in [history.md](history.md)):
 - **HCS events** record that something happened. They do not by themselves prove a payment settled.
 
 Details: [docs/economic-model.md](docs/economic-model.md).
+
+## Network impact
+Each delivered brief creates **5 Hedera transactions**: the customer's x402 payment, the Research-to-Data HBAR payment, and 3 HCS audit messages (revenue, data cost, inference). A refund adds one transfer and one HCS message. Each new customer needs a Hedera account and a wallet (HashPack through WalletConnect). For example, 1,000 briefs a day would mean about 5,000 transactions a day. This is an estimate from the design, not measured traffic.
+
+Business model: [docs/business-model.md](docs/business-model.md). Roadmap, go-to-market and feedback cycles: [docs/roadmap.md](docs/roadmap.md).
 
 ## Networks
 | Component | Network |
@@ -105,7 +116,7 @@ Code so far: environment validation in `packages/shared`, and Hedera accounts, p
 | M4 Data Agent subcontracting | End-to-end testnet subcontract verified (2026-12-06): 0.2 HBAR paid and Mirror Node-confirmed during a local paid brief |
 | M5 Customer revenue and inference metering | Local happy path verified (2026-12-06): user-confirmed independent customer paid 2 HBAR; buyer independence is attested by the user, while settlement is independently confirmed. Gemini was free-tier; paid-tier provider billing remains unverified |
 | M6 Ledger and HCS audit | Live job reconciled from Mirror Node and HCS (2026-12-06); the verified buyer payment is shown as external revenue based on the user's counterparty confirmation |
-| M7 Customer experience and hardening | Local paid brief delivered (2026-12-06); live refund/failure paths remain to verify |
+| M7 Customer experience and hardening | Local paid brief delivered (2026-12-06); browser HashPack checkout settled live (2026-12-06); live refund/failure paths remain to verify |
 | M8 Deploy, demo, submit | Deployment files ready; not deployed |
 
 ## License

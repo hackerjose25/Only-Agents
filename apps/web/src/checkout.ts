@@ -214,7 +214,7 @@ async function confirmMirrorPayment(
   const id = mirrorTransactionId(evidence.transactionId);
   const mirrorNodeUrl = config?.mirrorNodeUrl;
   if (!mirrorNodeUrl) throw new Error("Mirror Node configuration is unavailable");
-  const endpoint = `${mirrorNodeUrl.replace(/\/+$/, "")}/api/v1/transactions/${id}?transactiontype=cryptotransfer`;
+  const endpoint = `${mirrorNodeUrl.replace(/\/+$/, "")}/api/v1/transactions/${id}`;
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     const response = await fetch(endpoint, { cache: "no-store" });

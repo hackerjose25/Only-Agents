@@ -21,7 +21,7 @@ Do not change the product scope. Do not reopen decisions already recorded in `hi
 | M4 Data Agent subcontracting | One local paid brief completed; 0.2 HBAR Research-to-Data transfer independently verified on Hedera testnet |
 | M5 Research Agent / inference | One brief delivered after a 2 HBAR payment from a user-confirmed independent customer's account; Gemini free-tier usage 530 input / 279 output tokens, 0 micro-USD |
 | M6 Ledger and HCS audit | Live job reconciled; ledger counts the buyer payment as external revenue based on user confirmation. HCS sequences 5–7 are recorded in `docs/evidence-log.md` |
-| M7 Customer experience / hardening | Local paid happy path passed. Browser checkout still has live facilitator signature rejection after the single-node workaround; duplicate connector initialization is fixed and verifier detail is now preserved. Live HashPack settlement and refund/failure paths remain unverified |
+| M7 Customer experience / hardening | Local paid happy path passed. Root cause of browser signature rejection found and fixed (WalletConnect had the wallet sign a re-encoded body that differs from the transaction's bodyBytes); the wallet now signs the exact body. Live HashPack settlement and refund/failure paths remain unverified |
 | Inference provider | Switched from Anthropic to **Google Gemini** (`gemini-3.5-flash-lite`, `@google/genai` 3.6.1); see `apps/api/src/research/inference.ts` |
 | M8 deploy, demo, submit | User elected to keep the project local; permanent deployment not started |
 | M9 stretch (Smartest DeFi) | Only after M8. Bloxchain stays deferred |
@@ -39,7 +39,7 @@ pnpm check            # format, build, lint, typecheck, tests: must pass before 
 
 ## 4. Next tasks, in order (smallest slice each)
 1. **External customer evidence:** the user confirms buyer `0.0.10463298` is an independent customer, and the payment is included as external revenue. Account control is not independently provable from the transfer record; preserve that qualification in reporting.
-2. **M7 browser checkout:** diagnose the facilitator's preserved `invalidMessage` from a new attempt; the post-workaround attempt still failed signature verification before settlement. No live retry without fresh explicit user approval. ENS currently points to a temporary tunnel, which must be active and reachable.
+2. **M7 browser checkout:** retest live with HashPack after the exact-body signing fix; if verification still fails, read the preserved `invalidMessage`. No live retry without fresh explicit user approval. ENS currently points to a temporary tunnel, which must be active and reachable.
 3. **M7 live failure paths:** test ENS failure, facilitator outage, data-source failure, and inference failure/refund. Use safe non-settling probes where possible; do not make a paid case without approval.
 4. **Paid inference evidence:** only if the provider account is configured for paid billing and the user explicitly approves the cost; current live brief used Gemini free tier and cost 0 USD.
 5. **Deployment (M8):** intentionally deferred by the user. Do not deploy or publish a permanent URL unless asked. Current ENS endpoint URLs are temporary and become stale when the tunnel stops.

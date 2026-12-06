@@ -39,6 +39,8 @@ if (!/^\d{2,5}$/.test(port)) {
       cwd: root,
       env: { ...process.env, PUBLIC_BASE_URL: url, PORT: port },
       stdio: "inherit",
+      // Node refuses to spawn .cmd files on Windows without a shell (EINVAL). Arguments are fixed literals.
+      shell: process.platform === "win32",
     });
     api.on("error", (error) => {
       console.error(`API process failed to start: ${error.message}`);
