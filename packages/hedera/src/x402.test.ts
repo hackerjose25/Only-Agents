@@ -261,13 +261,26 @@ describe("X402Gate", () => {
 
   it("stops when the facilitator rejects verification, and never settles", async () => {
     const facilitator = fakeFacilitator({
-      verify: () => Promise.resolve({ isValid: false, invalidReason: "invalid_signature" }),
+      verify: () =>
+        Promise.resolve({
+          isValid: false,
+          invalidReason: "invalid_signature",
+          invalidMessage: "payer public key did not verify transaction signature",
+        }),
     });
     const g = await gate(facilitator);
     const header = await paymentHeader(g.requirements);
-    expect(await g.handle(header)).toMatchObject({ kind: "rejected", reason: "verify_failed" });
+    expect(await g.handle(header)).toMatchObject({
+      kind: "rejected",
+      reason: "verify_failed",
+      detail: "invalid_signature: payer public key did not verify transaction signature",
+    });
     expect(facilitator.settle).not.toHaveBeenCalled();
-    expect([...receipts.map.values()][0]?.state).toBe("FAILED");
+    expect([...receipts.map.values()][0]).toMatchObject({
+      state: "FAILED",
+      failureReason:
+        "verify: invalid_signature: payer public key did not verify transaction signature",
+    });
     // The same payment cannot be retried once rejected.
     expect(await g.handle(header)).toMatchObject({ kind: "rejected", reason: "replayed" });
   });

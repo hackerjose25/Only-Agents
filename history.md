@@ -2,6 +2,18 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-06 — Fix duplicate WalletConnect initialization and expose verifier diagnostics
+- The latest attempt after the single-node signing change still failed before settlement: receipt `0.0.9185802@1796541950.388105923` is `FAILED` with `invalid_exact_hedera_payload_signature_invalid`; testnet Mirror Node returned `Not found`.
+- Browser console showed `WalletConnect Core is already initialized` and a relay session request without listeners. `connectWallet()` called `DAppConnector.init()` on initial connection and again before payment; changed it to share one initialization promise and reset on initialization failure.
+- The x402 verifier response includes an `invalidMessage`, but the gate previously discarded it. It is now bounded and included in the 402 response and failed receipt; no transaction payload or signature is recorded. A regression test covers this diagnostic.
+- The multi-node signature bug and single-node workaround are confirmed locally, but the latest live failure proves that was not the only issue. Current evidence does not establish a HashPack defect; live signature verification remains unresolved. No additional payment was sent.
+
+## 2026-12-06 — Diagnose and work around browser payer-signature rejection
+- The latest browser attempts from `0.0.10480270` and `0.0.10463298` were recorded as `FAILED` with `invalid_exact_hedera_payload_signature_invalid`; their IDs were absent from the Hedera testnet Mirror Node. The x402 gate records that verification failure and returns before calling settlement.
+- Inspected the installed Hedera WalletConnect 2.1.3 `DAppSigner.signTransaction()` implementation and the x402 Hedera verifier. WalletConnect freezes the transaction against multiple node accounts, asks the wallet to sign the first node-specific body, and copies that signature map onto every body; the facilitator's SDK verifies each body/signature pair.
+- Reproduced locally using an ephemeral ECDSA key and no wallet or network payment: a seven-node transaction had one valid signature/body pair and failed `PublicKey.verifyTransaction()`. Pinning the transaction to one valid node before signing produced one body and passed verification. This points to our application/WalletConnect signing integration, not evidence of a HashPack defect.
+- The browser now selects one node account from the connected testnet wallet network before signing. Added a unit test for node selection and fail-closed behavior. Live HashPack signing/settlement is still unverified; no retry or HBAR spending was performed. A fresh explicit user approval is required before live testing.
+
 ## 2026-12-06 — Fix browser quote resource URL when UI uses localhost
 - The customer UI may run on localhost while the ENS-verified Research endpoint is an HTTPS Quick Tunnel. The quote challenge correctly identifies its resource using the public service URL, so comparing it with the UI origin incorrectly rejected valid quotes.
 - Browser policy now derives the expected `/research/brief` resource from the validated live ENS endpoint for both quote display and the pre-payment recheck. This preserves exact resource validation without coupling it to the UI origin.

@@ -10,6 +10,7 @@ import { ExactHederaScheme } from "@x402/hedera/exact/client";
 
 type WalletSigner = DAppConnector["signers"][number];
 let connector: DAppConnector | undefined;
+let connectorInitialization: Promise<void> | undefined;
 
 function createConnector(projectId: string): DAppConnector {
   if (!projectId) throw new Error("Browser wallet checkout is not configured");
@@ -31,13 +32,27 @@ function createConnector(projectId: string): DAppConnector {
 
 export async function connectWallet(projectId: string): Promise<DAppConnector["signers"]> {
   connector ??= createConnector(projectId);
-  await connector.init({ logger: "error" });
-  if (!connector.walletConnectClient) throw new Error("WalletConnect could not initialize");
+  const activeConnector = connector;
+  if (!connectorInitialization) {
+    connectorInitialization = activeConnector
+      .init({ logger: "error" })
+      .then(() => {
+        if (!activeConnector.walletConnectClient) {
+          throw new Error("WalletConnect could not initialize");
+        }
+      })
+      .catch((error: unknown) => {
+        connectorInitialization = undefined;
+        connector = undefined;
+        throw error;
+      });
+  }
+  await connectorInitialization;
   const testnetSigners = () =>
-    connector?.signers.filter(
+    activeConnector.signers.filter(
       (signer) => signer.getLedgerId().toString() === LedgerId.TESTNET.toString(),
-    ) ?? [];
-  if (testnetSigners().length === 0) await connector.openModal(undefined, true);
+    );
+  if (testnetSigners().length === 0) await activeConnector.openModal(undefined, true);
   const signers = testnetSigners();
   if (signers.length === 0) throw new Error("No Hedera testnet account was connected");
   return signers;
@@ -72,6 +87,17 @@ export function assertExactHbarTransfer(
   }
 }
 
+export function setSingleNodeAccountId(
+  transaction: TransferTransaction,
+  network: Readonly<Record<string, string | AccountId>>,
+): void {
+  const nodeAccountId = Object.values(network).find(
+    (value): value is AccountId => value instanceof AccountId,
+  );
+  if (!nodeAccountId) throw new Error("Wallet network has no valid Hedera node account");
+  transaction.setNodeAccountIds([nodeAccountId]);
+}
+
 export async function createPaymentHeader(
   walletSigner: WalletSigner,
   payer: string,
@@ -99,6 +125,7 @@ export async function createPaymentHeader(
         .addHbarTransfer(payer, Hbar.fromTinybars((-amount).toString()))
         .addHbarTransfer(accepted.payTo, Hbar.fromTinybars(amount.toString()))
         .setTransactionId(TransactionId.generate(AccountId.fromString(feePayer)));
+      setSingleNodeAccountId(transfer, walletSigner.getNetwork());
       const signed = await walletSigner.signTransaction(transfer);
       if (!(signed instanceof TransferTransaction)) {
         throw new Error("Wallet returned an unsupported Hedera transaction");

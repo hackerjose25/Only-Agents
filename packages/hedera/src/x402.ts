@@ -349,15 +349,16 @@ export class X402Gate {
     try {
       const verified = await this.server.verifyPayment(payload, matched);
       if (!verified.isValid) {
+        const verificationDetail = [verified.invalidReason ?? "invalid", verified.invalidMessage]
+          .filter((part): part is string => typeof part === "string" && part.length > 0)
+          .join(": ")
+          .slice(0, 300);
         // Without the fee payer's signature the transaction cannot reach consensus.
         this.record(receipt, {
           state: "FAILED",
-          failureReason: `verify: ${verified.invalidReason ?? "invalid"}`,
+          failureReason: `verify: ${verificationDetail}`.slice(0, 300),
         });
-        return await this.reject(
-          "verify_failed",
-          verified.invalidReason ?? "facilitator rejected the payment",
-        );
+        return await this.reject("verify_failed", verificationDetail);
       }
     } catch (error) {
       this.record(receipt, { state: "FAILED", failureReason: "verify: facilitator unavailable" });
