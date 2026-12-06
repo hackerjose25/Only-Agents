@@ -20,6 +20,8 @@ export interface LedgerOptions {
   readonly mirror: MirrorClient;
   readonly topicId: string;
   readonly researchAccountId: string;
+  /** Accounts controlled by the builders; their customer payments are test activity. */
+  readonly builderAccounts?: ReadonlySet<string>;
   /** Fees are counted from this Unix time on (the first job's era), in seconds. */
   readonly sinceSeconds: bigint;
 }
@@ -148,8 +150,12 @@ export async function buildLedger(options: LedgerOptions): Promise<Ledger> {
       ...(event.inference !== undefined ? { inference: event.inference } : {}),
       ...(event.costBasis !== undefined ? { costBasis: event.costBasis } : {}),
     };
-    const entry = byJob.get(event.jobId) ?? { test: event.test, lines: [] };
-    entry.test = entry.test || event.test;
+    const builderPayer =
+      event.eventType === "CUSTOMER_REVENUE" &&
+      event.fromAccountId !== undefined &&
+      options.builderAccounts?.has(event.fromAccountId) === true;
+    const entry = byJob.get(event.jobId) ?? { test: event.test || builderPayer, lines: [] };
+    entry.test = entry.test || event.test || builderPayer;
     entry.lines.push(line);
     byJob.set(event.jobId, entry);
   }
@@ -211,6 +217,7 @@ export async function buildLedger(options: LedgerOptions): Promise<Ledger> {
       "HCS events index the business; they do not by themselves prove a payment.",
       "Inference is billed off-chain in USD by the model provider; figures are provider-reported tokens at list price.",
       "Test jobs (builder-controlled payer) are shown separately and are not revenue.",
+      "Configured builder-controlled payer accounts are classified as test activity even if an HCS event predates that account configuration.",
       "Network fees cover every fee-paying transaction of the Research Agent account since the ledger start.",
     ],
   };

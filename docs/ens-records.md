@@ -1,6 +1,6 @@
 # ENS Agent Record Schema
 
-**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. Parent name `onlyagents.eth` registered on Sepolia 2026-12-04 (see [evidence-log.md](evidence-log.md)); agent records for `research.` and `data.onlyagents.eth` written and verified 2026-12-04 (all except `agent-endpoint[web]`, pending deployed APIs). Implemented in `packages/ens`.
+**Status: proposal (2026-12-03).** Based on official ENS improvement proposals (ENSIPs) read on 2026-12-03. Parent name `onlyagents.eth` registered on Sepolia 2026-12-04 (see [evidence-log.md](evidence-log.md)); agent records for `research.` and `data.onlyagents.eth` written and verified. Temporary `agent-endpoint[web]` records were added 2026-12-06 for local testing through a Cloudflare Quick Tunnel. They are public and expire when that tunnel stops; this is not a deployment. Implemented in `packages/ens`.
 
 ## Standards used
 | Standard | Status | What we use from it |

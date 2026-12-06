@@ -24,6 +24,15 @@ describe("loadEnv", () => {
     expect(env.SPEND_CAP_DAILY_TINYBARS).toBe(500_000_000n);
   });
 
+  it("validates an optional buyer account ID", () => {
+    expect(
+      loadEnv({ HEDERA_NETWORK: "testnet", BUYER_ACCOUNT_ID: "0.0.1234" }).BUYER_ACCOUNT_ID,
+    ).toBe("0.0.1234");
+    expect(() => loadEnv({ HEDERA_NETWORK: "testnet", BUYER_ACCOUNT_ID: "bad" })).toThrow(
+      /BUYER_ACCOUNT_ID/,
+    );
+  });
+
   it.each(["1.5", "-1", "1e8", "abc"])("rejects non-integer tinybar value %s", (value) => {
     expect(() => loadEnv({ HEDERA_NETWORK: "testnet", SPEND_CAP_DAILY_TINYBARS: value })).toThrow(
       /SPEND_CAP_DAILY_TINYBARS/,
@@ -51,6 +60,16 @@ describe("loadEnv", () => {
   it("accepts the registered parent ENS name format", () => {
     const env = loadEnv({ HEDERA_NETWORK: "testnet", ENS_PARENT_NAME: "onlyagents.eth" });
     expect(env.ENS_PARENT_NAME).toBe("onlyagents.eth");
+  });
+
+  it("accepts an optional public WalletConnect project ID", () => {
+    expect(
+      loadEnv({ HEDERA_NETWORK: "testnet", WALLETCONNECT_PROJECT_ID: "public-project-id" })
+        .WALLETCONNECT_PROJECT_ID,
+    ).toBe("public-project-id");
+    expect(() =>
+      loadEnv({ HEDERA_NETWORK: "testnet", WALLETCONNECT_PROJECT_ID: "" }),
+    ).not.toThrow();
   });
 
   it("never includes secret values in error messages", () => {

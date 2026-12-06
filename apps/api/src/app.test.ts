@@ -44,6 +44,13 @@ const server = createApiServer(
       topicId: "0.0.7",
       researchEnsName: "research.onlyagents.eth",
       dataEnsName: "data.onlyagents.eth",
+      walletConnectProjectId: "test-public-project-id",
+      mirrorNodeUrl: "https://testnet.mirrornode.hedera.com",
+      researchEndpointOrigin: "https://research.test",
+    },
+    checkoutAssets: {
+      checkout: "window.testCheckout = true;",
+      wallet: "window.testWallet = true;",
     },
   }),
 );
@@ -96,8 +103,43 @@ describe("routes", () => {
     expect(res.status).toBe(502);
     expect(((await res.json()) as { error: string }).error).toBe("ens_discovery_failed");
   });
-  it("serves the page and 404s unknown jobs", async () => {
-    expect((await fetch(`${base}/`)).headers.get("content-type")).toContain("text/html");
+  it("serves a separate homepage and application page, and 404s unknown jobs", async () => {
+    const home = await fetch(`${base}/`);
+    expect(home.headers.get("content-type")).toContain("text/html");
+    const homeHtml = await home.text();
+    expect(homeHtml).toContain("Research,");
+    expect(homeHtml).toContain('href="/app"');
+
+    const app = await fetch(`${base}/app`);
+    expect(app.headers.get("content-type")).toContain("text/html");
+    const appHtml = await app.text();
+    expect(appHtml).toContain("Agents, discovered live from ENS");
+    expect(appHtml).toContain('data-asset="HBAR"');
+    expect(appHtml).toContain('data-asset="SAUCE"');
+    expect(appHtml).toContain("explicitly approve payment");
+    expect(appHtml).toContain("test-public-project-id");
+    expect(appHtml).toContain("/assets/checkout.js");
+    expect(appHtml).toContain('id="totals"');
+    expect(app.headers.get("content-security-policy")).toContain("https://research.test");
+    expect(app.headers.get("content-security-policy")).toContain(
+      "https://explorer-api.walletconnect.com",
+    );
+    expect(app.headers.get("content-security-policy")).toMatch(
+      /img-src[^;]*https:\/\/explorer-api\.walletconnect\.com/,
+    );
+    const checkout = await fetch(`${base}/assets/checkout.js`);
+    expect(checkout.headers.get("content-type")).toContain("javascript");
+    expect(await checkout.text()).toContain("window.testCheckout");
+    const wallet = await fetch(`${base}/assets/wallet.js`);
+    expect(await wallet.text()).toContain("window.testWallet");
+    const preflight = await fetch(`${base}/research/brief`, {
+      method: "OPTIONS",
+      headers: {
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "payment-signature",
+      },
+    });
+    expect(preflight.headers.get("access-control-allow-methods")).toContain("GET");
     expect((await fetch(`${base}/research/jobs/not-a-job`)).status).toBe(404);
   });
 });

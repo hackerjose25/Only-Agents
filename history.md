@@ -2,6 +2,66 @@
 
 Newest entries go first. This is an honest record; do not backdate work or rewrite history to imply features existed earlier.
 
+## 2026-12-06 — Fix browser quote resource URL when UI uses localhost
+- The customer UI may run on localhost while the ENS-verified Research endpoint is an HTTPS Quick Tunnel. The quote challenge correctly identifies its resource using the public service URL, so comparing it with the UI origin incorrectly rejected valid quotes.
+- Browser policy now derives the expected `/research/brief` resource from the validated live ENS endpoint for both quote display and the pre-payment recheck. This preserves exact resource validation without coupling it to the UI origin.
+- Added a regression test for the localhost/public-tunnel origin split. No wallet session, signature, or payment was made.
+
+## 2026-12-06 — Allow WalletConnect wallet-list API in the app CSP
+- Reproduced the connect-button issue in the browser. WalletConnect initialization was blocked because the app's `connect-src` CSP omitted `https://explorer-api.walletconnect.com`, which the SDK requests to list desktop wallet options.
+- Added the observed origin to `connect-src` and `img-src`: the SDK also loads wallet icons from the same API. The route test asserts both directives, allowing wallet discovery assets to load.
+- Reproduced the connection modal in the browser after the CSP correction. The modal displays mobile QR/connect options and desktop Hedera wallet providers. Connecting a wallet is still up to the user.
+- No payment or wallet signature was made.
+
+## 2026-12-06 — Implement browser-wallet checkout for preset research prompts
+- Added a browser flow that obtains an unpaid x402 quote, rechecks live ENS payment records, connects a Hedera testnet wallet, requires a separate explicit confirmation, submits the x402 request, and reveals the brief only after settlement receipt and independent Mirror Node evidence agree.
+- The wallet signer uses the SDK's browser-specific entry to avoid bundling Node gRPC/TLS modules. It validates the returned transfer contains only the quoted native-HBAR payer/payee amounts and the facilitator fee-payer transaction ID. Wallet code is deferred into a separate asset and loaded only when the customer starts wallet connection.
+- Made the app accept only the configured Research endpoint origin so `/app` on localhost can use the live ENS endpoint on the active HTTPS tunnel. Added the corresponding constrained CORS and documented WalletConnect CSP service origins from Reown's official CSP guidance.
+- Added `WALLETCONNECT_PROJECT_ID` as an optional public setting. Without it, the chat stays quote-only. Reown permits localhost/127.0.0.1 by default; other app origins must be allowlisted.
+- Local verification passed: browser bundle build, API build, TypeScript checks, x402 checkout policy tests, exact wallet-transfer policy tests, and API route/CORS/CSP tests. No WalletConnect session, transaction signature, or HBAR payment was made. Live wallet checkout remains unverified and needs a configured public project ID plus separate explicit authorization for a testnet purchase.
+
+## 2026-12-06 — Add preset research prompt chat with quote-only flow
+- Added four predefined prompt buttons for HBAR, SAUCE, PACK, and USDC to `/app`; each maps only to the existing single-asset brief endpoint.
+- Selecting a prompt requests the live unpaid x402 challenge and presents its quoted amount, payee, and network. The browser sends no payment signature, starts no research job, and never handles buyer credentials.
+- The chat explains how to complete the paid flow using `pnpm buy <ASSET>` from the repository terminal; the CLI independently resolves ENS, enforces its configured spend ceiling, verifies settlement, and prints the delivered brief.
+- Added route markup assertions and updated the README and demo walkthrough. No payment or additional chain transaction was made.
+
+## 2026-12-06 — Add a separate OnlyAgents landing page and warm dark application theme
+- Added a standalone introduction at `/` and moved the existing ENS discovery, unpaid x402 challenge, and ledger UI to `/app`; payment/API routes remain unchanged.
+- Restyled both pages with a restrained warm-dark palette, editorial type scale, thin borders, responsive layouts, and reduced-motion support. The landing hero uses original CSS gradients and a softly animated orb rather than borrowing external media.
+- Inspected the reference page; it currently exposes no `<video>` element. No third-party video, logo, or other brand asset was copied.
+- Added route coverage and updated the README's local page locations.
+
+## 2026-12-06 — Correct buyer classification after customer-control clarification
+- The user clarified that buyer account `0.0.10463298` belongs to an independent customer, reversing the earlier statement that the account was theirs. The settlement facts are unchanged; this is a counterparty-control assertion, not something the Hedera transfer itself proves.
+- Corrected the implementation so `BUYER_ACCOUNT_ID` is not automatically treated as builder-controlled. The Research operator and agent accounts remain explicitly classified as builder-controlled.
+- The verified local job's 2 HBAR buyer payment is now classified as external revenue; the 0.2 HBAR Research-to-Data transfer is an external-job cost. The original HCS seq 5 event remains immutable and retains `test: false`.
+- Documentation records the user's confirmation and the evidence limitation. No new transaction or HBAR spending was performed.
+
+## 2026-12-06 — Local paid brief verified; builder activity excluded from revenue
+- Authorization: the user approved one testnet brief purchase capped at 2 HBAR plus the Data Agent purchase and network fees, using their configured buyer account `0.0.10463298`. No further spending is authorized by this test.
+- Completed job `3fbe3451-61a0-43a4-9c38-cee830230286` locally. The buyer paid 200000000 tinybars (2 HBAR) to Research; Research paid 20000000 tinybars (0.2 HBAR) to Data; Gemini `gemini-3.5-flash-lite` delivered the brief with 530 input / 279 output tokens and 0 micro-USD on the free tier. Both HBAR transfers independently returned `SUCCESS` on the Hedera Mirror Node; HCS sequences 5–7 record revenue, subcontract cost and inference usage.
+- The buyer confirmed this is their own account, so this was builder-controlled test activity, not external customer revenue. The original HCS revenue event at sequence 5 is immutable and has `test: false`; it was not rewritten. Ledger code now uses the configured buyer account to classify this historic event as test activity.
+- Verification after restarting the API with the updated code: `/health`, `/agents`, and `/ledger` returned successfully. The ledger reports external revenue `0`, test revenue `200000000` tinybars, test data cost `20000000` tinybars, one test job, 0 micro-USD inference cost, and `5813777` tinybars of Research-account network fees across 9 transactions. The job is now marked `test: true`.
+- Remaining acceptance gap: no independent external customer, no confirmed paid-tier inference charge, and no refund/failure-path live verification. This test proves the local end-to-end paid happy path, not qualifying external revenue or profitability.
+- Evidence and transaction links are recorded in `docs/evidence-log.md`; no additional HBAR spending was performed.
+
+## 2026-12-06 — Temporary local endpoints published to ENS
+- Authorization: user approved a temporary public HTTPS tunnel and Sepolia testnet ENS writes specifically for local testing; no Hedera HBAR spending was authorized.
+- Verified official ENSv2 Permissioned Resolver docs: `ROLE_SET_TEXT` governs text-record setters; official Sepolia deployments page identifies the Universal Resolver. Existing local script checks resolver authorization, simulates gas, writes only changed records, waits for a successful receipt, and performs Universal Resolver readback.
+- Started a Cloudflare Quick Tunnel to the local API and restarted the API with that HTTPS origin. `/health` and `/agents` returned 200; an unpaid Data Agent request returned 402 with the current tunnel URL in its challenge.
+- Wrote Research `/research` and Data `/data` endpoint records on Sepolia: transaction `0x38af1feeadee14f673f6e7278354dcee76ed7bcb29ca48744bbf2e5e4eb2079c`, block 12279861. `pnpm ens resolve research|data` validated both endpoints, and `/agents` returned them from live ENS.
+- No customer payment or data-subcontract payment was made. Both paid routes return 402 before payment.
+- Limitation: this Cloudflare Quick Tunnel URL is public and temporary. It stops working if the tunnel or local API stops; it is not a permanent deployment. If the URL changes, update the ENS endpoint records while a new tunnel is active.
+
+## 2026-12-06 — Fix ledger fee-history pagination failure
+- Context: local `/ledger` returned 503 because an unset `LEDGER_START_SECONDS` silently defaulted to Unix timestamp 0; the Mirror Node query exceeded the client's 50-page safety bound.
+- Decision: require an explicit accounting-period start instead of silently querying all account history. This follows the official Mirror Node transactions API pagination model (`links.next`) and preserves fail-closed behavior.
+- Implemented: API startup now requires `LEDGER_START_SECONDS`; removed the `0` fallback; updated `.env.example` and README guidance.
+- Live read-only evidence: querying the testnet Mirror Node from `1796320000` returned 9 Research-account transactions and no next page. This is a bounded local project accounting window, not a financial claim.
+- Local verification: restarted the API with the accounting window; `/ledger` returned 200 and independently verified 6 Research-account network-fee transactions (3199840 tinybars), with zero revenue, data costs, or jobs.
+- Still blocked: end-to-end paid job and HBAR subcontract payment have not been tested; customer/Research HBAR settlement requires separate approval.
+
 ## 2026-12-04 — Render M8 deployment artifact verified
 - Official docs: Render Docker deployments and Blueprint persistent disks were checked; a paid instance is required for `/var/data` persistence.
 - Implemented: selected Render testnet deployment in the handoff and retained the existing `Dockerfile`/`render.yaml` as the deployment artifact.

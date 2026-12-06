@@ -7,6 +7,7 @@ import { FakeChain } from "./test-support.js";
 const RESEARCH = "0.0.1111";
 const DATA = "0.0.2222";
 const CUSTOMER = "0.0.3333";
+const BUILDER = "0.0.4444";
 const JOB = "11111111-1111-4111-8111-111111111111";
 const TEST_JOB = "22222222-2222-4222-8222-222222222222";
 
@@ -137,5 +138,64 @@ describe("buildLedger", () => {
     });
     expect(ledger.external.revenueTinybars).toBe("0");
     expect(ledger.jobs[0]?.lines[0]?.verificationNote).toMatch(/not found/);
+  });
+
+  it("counts a configured buyer account as external unless it is known to be builder-controlled", async () => {
+    const chain = new FakeChain();
+    const revenueId = "0.0.9009@1800000010.000000001";
+    chain.settle(revenueId, [
+      { account: CUSTOMER, amount: -200n },
+      { account: RESEARCH, amount: 200n },
+    ]);
+    publish(chain, {
+      jobId: JOB,
+      eventType: "CUSTOMER_REVENUE",
+      fromAccountId: CUSTOMER,
+      toAccountId: RESEARCH,
+      amountBaseUnits: "200",
+      transactionId: revenueId,
+      assetId: "0.0.0",
+      paymentRail: "hedera",
+      test: false,
+    });
+
+    const ledger = await buildLedger({
+      mirror: chain.mirror(),
+      topicId: "0.0.7",
+      researchAccountId: RESEARCH,
+      sinceSeconds: 0n,
+    });
+    expect(ledger.external).toMatchObject({ revenueTinybars: "200", jobs: 1 });
+    expect(ledger.test).toMatchObject({ revenueTinybars: "0", jobs: 0 });
+  });
+
+  it("keeps explicitly configured builder-controlled payers in test totals", async () => {
+    const chain = new FakeChain();
+    const revenueId = "0.0.9009@1800000011.000000001";
+    chain.settle(revenueId, [
+      { account: BUILDER, amount: -200n },
+      { account: RESEARCH, amount: 200n },
+    ]);
+    publish(chain, {
+      jobId: JOB,
+      eventType: "CUSTOMER_REVENUE",
+      fromAccountId: BUILDER,
+      toAccountId: RESEARCH,
+      amountBaseUnits: "200",
+      transactionId: revenueId,
+      assetId: "0.0.0",
+      paymentRail: "hedera",
+      test: false,
+    });
+
+    const ledger = await buildLedger({
+      mirror: chain.mirror(),
+      topicId: "0.0.7",
+      researchAccountId: RESEARCH,
+      builderAccounts: new Set([BUILDER]),
+      sinceSeconds: 0n,
+    });
+    expect(ledger.external).toMatchObject({ revenueTinybars: "0", jobs: 0 });
+    expect(ledger.test).toMatchObject({ revenueTinybars: "200", jobs: 1 });
   });
 });

@@ -15,12 +15,15 @@ Do not change the product scope. Do not reopen decisions already recorded in `hi
 | Milestone | State |
 |---|---|
 | M0 repo foundation | Done |
-| M1 ENS subnames `research.` / `data.onlyagents.eth` on Sepolia | Done; live records, validated. `agent-endpoint[web]` **not yet set** (needs a deployment) |
+| M1 ENS subnames `research.` / `data.onlyagents.eth` on Sepolia | Done; live records, validated. Temporary `agent-endpoint[web]` records point to the active local Quick Tunnel for testing; they become stale when it stops. No permanent deployment |
 | M2 Hedera testnet accounts and HCS topic | Done: Research `0.0.11717855`, Data `0.0.11717857`, topic `0.0.11717861` |
 | M3 x402 payments in native HBAR (x402.org facilitator) | Done; Mirror Node evidence in `history.md` (builder self-payment, not revenue) |
-| M4–M7 Data Agent, Research Agent, refunds, HCS ledger, web page, `pnpm buy` CLI | **Code written and tested (107 tests), never run live** |
+| M4 Data Agent subcontracting | One local paid brief completed; 0.2 HBAR Research-to-Data transfer independently verified on Hedera testnet |
+| M5 Research Agent / inference | One brief delivered after a 2 HBAR payment from a user-confirmed independent customer's account; Gemini free-tier usage 530 input / 279 output tokens, 0 micro-USD |
+| M6 Ledger and HCS audit | Live job reconciled; ledger counts the buyer payment as external revenue based on user confirmation. HCS sequences 5–7 are recorded in `docs/evidence-log.md` |
+| M7 Customer experience / hardening | Local paid happy path passed. Browser-wallet checkout is implemented and builds; live wallet, browser settlement and refund/failure paths remain unverified |
 | Inference provider | Switched from Anthropic to **Google Gemini** (`gemini-3.5-flash-lite`, `@google/genai` 3.6.1); see `apps/api/src/research/inference.ts` |
-| M8 deploy, demo, submit | Not started |
+| M8 deploy, demo, submit | User elected to keep the project local; permanent deployment not started |
 | M9 stretch (Smartest DeFi) | Only after M8. Bloxchain stays deferred |
 
 ## 3. Setup on the new machine
@@ -35,13 +38,12 @@ pnpm check            # format, build, lint, typecheck, tests: must pass before 
 - If a required variable is missing, the service refuses to start. That is by design. Do not weaken `requireEnv`.
 
 ## 4. Next tasks, in order (smallest slice each)
-1. **Gemini key:** `LLM_API_KEY` (from aistudio.google.com) and `LLM_BILLING_TIER=free|paid` in `.env`. On `free` the recorded cost is $0, because the free tier bills nothing. Never record a list-price estimate as a paid cost.
-2. **First live brief, locally:** run `pnpm start` (it needs an `https://` `PUBLIC_BASE_URL`; a tunnel is acceptable for testing). Check the Gemini response handling against the real API (`usageMetadata`, `finishReason`, `responseId`). Fix only what is actually wrong.
-3. **Deploy (M8):** `Dockerfile` / `render.yaml` are ready but the Docker build is untested. Render persistent disks need a paid instance; choose a host and record that decision in `history.md`. Set `PUBLIC_BASE_URL`, then run `pnpm ens write-records` to publish `agent-endpoint[web]`, and verify it with a live ENS readback.
-4. **M4 gate:** one builder test job → a real Research→Data HBAR payment, confirmed on the Mirror Node. Log the transaction IDs in `history.md`. It is labelled `test` because a builder account paid.
-5. **M5/M6 gates:** recruit real **external** testnet customers (`pnpm buy HBAR` with their own accounts). Builder self-payments must never count as external revenue. Confirm that `/ledger` reconciles with HashScan and the HCS sequence numbers.
-6. **M7:** walk through the failure paths on the deployment: ENS failure, facilitator down, data source down, inference failure leading to a refund.
-7. **M8:** finish the README (setup, architecture, economics, evidence links), record the demo video, and check the ETHGlobal track requirements and deadline (`hackathon.md`).
+1. **External customer evidence:** the user confirms buyer `0.0.10463298` is an independent customer, and the payment is included as external revenue. Account control is not independently provable from the transfer record; preserve that qualification in reporting.
+2. **M7 browser checkout:** configure a public Reown project ID; localhost/127.0.0.1 are permitted by Reown, while hosting the app on another origin requires allowlisting that exact origin. First test wallet connection without submitting a payment. A live testnet purchase needs fresh explicit user approval. ENS currently points to a temporary tunnel, which must be active and reachable.
+3. **M7 live failure paths:** test ENS failure, facilitator outage, data-source failure, and inference failure/refund. Use safe non-settling probes where possible; do not make a paid case without approval.
+4. **Paid inference evidence:** only if the provider account is configured for paid billing and the user explicitly approves the cost; current live brief used Gemini free tier and cost 0 USD.
+5. **Deployment (M8):** intentionally deferred by the user. Do not deploy or publish a permanent URL unless asked. Current ENS endpoint URLs are temporary and become stale when the tunnel stops.
+6. **M8 submission:** only if requested later, check current official ETHGlobal requirements, finalize demo evidence/video, and assess network-specific eligibility.
 
 ## 5. Working protocol (from AGENTS.md)
 For every task: read the docs, state the milestone and acceptance criteria, verify the **current official docs** for the integration you are touching, implement the smallest complete slice, run `pnpm check`, then update `history.md`, the verification matrix and the README status. Report the changed files, the commands you ran and their results, the evidence, the limitations, and the next task.

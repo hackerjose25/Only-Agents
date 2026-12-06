@@ -6,6 +6,7 @@
  *   node dist/main.js        (env from the process; a local .env is loaded if present)
  */
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { GoogleGenAI } from "@google/genai";
 import { createSepoliaClient, resolveAgent, type AgentRecords } from "@onlyagents/ens";
@@ -74,6 +75,7 @@ async function main(): Promise<void> {
     "LLM_API_KEY",
     "LLM_BILLING_TIER",
     "PUBLIC_BASE_URL",
+    "LEDGER_START_SECONDS",
   ]);
   const base = env.PUBLIC_BASE_URL.replace(/\/+$/, "");
   const dataDir = resolve(env.DATA_DIR ?? resolve(import.meta.dirname, "../../../.data"));
@@ -208,7 +210,12 @@ async function main(): Promise<void> {
       mirror,
       topicId: env.HEDERA_HCS_TOPIC_ID,
       researchAccountId: env.HEDERA_RESEARCH_ACCOUNT_ID,
-      sinceSeconds: BigInt(env.LEDGER_START_SECONDS ?? "0"),
+      builderAccounts: new Set([
+        env.HEDERA_OPERATOR_ID,
+        env.HEDERA_RESEARCH_ACCOUNT_ID,
+        env.HEDERA_DATA_ACCOUNT_ID,
+      ]),
+      sinceSeconds: BigInt(env.LEDGER_START_SECONDS),
     },
     discover: async () => {
       const [r, d] = await Promise.all([discover("research", false), discover("data", false)]);
@@ -220,6 +227,15 @@ async function main(): Promise<void> {
       topicId: env.HEDERA_HCS_TOPIC_ID,
       researchEnsName: researchAgent.name,
       dataEnsName: dataAgent.name,
+      ...(env.WALLETCONNECT_PROJECT_ID
+        ? { walletConnectProjectId: env.WALLETCONNECT_PROJECT_ID }
+        : {}),
+      mirrorNodeUrl: env.HEDERA_MIRROR_NODE_URL ?? TESTNET_MIRROR_URL,
+      researchEndpointOrigin: new URL(base).origin,
+    },
+    checkoutAssets: {
+      checkout: await readFile(resolve(import.meta.dirname, "browser/checkout.js"), "utf8"),
+      wallet: await readFile(resolve(import.meta.dirname, "browser/wallet.js"), "utf8"),
     },
   });
   const port = Number(env.PORT ?? "8080");

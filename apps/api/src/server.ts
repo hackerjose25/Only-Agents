@@ -17,6 +17,7 @@ export interface ApiResponse {
   readonly headers?: Readonly<Record<string, string>>;
   readonly json?: unknown;
   readonly html?: string;
+  readonly text?: string;
 }
 
 export interface Route {
@@ -33,11 +34,19 @@ const stringify = (body: unknown) =>
 
 function send(res: ServerResponse, out: ApiResponse): void {
   const isHtml = out.html !== undefined;
+  const isText = out.text !== undefined;
   res.writeHead(out.status, {
-    "content-type": isHtml ? "text/html; charset=utf-8" : "application/json; charset=utf-8",
+    "content-type":
+      out.headers?.["content-type"] ??
+      (isHtml
+        ? "text/html; charset=utf-8"
+        : isText
+          ? "text/plain; charset=utf-8"
+          : "application/json; charset=utf-8"),
     "cache-control": "no-store",
     "access-control-allow-origin": "*",
     "access-control-allow-headers": "PAYMENT-SIGNATURE, Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
     "access-control-expose-headers": EXPOSED_HEADERS,
     "x-content-type-options": "nosniff",
     ...(isHtml
@@ -48,7 +57,7 @@ function send(res: ServerResponse, out: ApiResponse): void {
       : {}),
     ...out.headers,
   });
-  res.end(isHtml ? out.html : stringify(out.json ?? {}));
+  res.end(isHtml ? out.html : isText ? out.text : stringify(out.json ?? {}));
 }
 
 function match(route: Route, path: string): boolean {

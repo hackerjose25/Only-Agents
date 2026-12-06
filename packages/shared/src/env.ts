@@ -83,6 +83,10 @@ export const envSchema = z.object({
 
   // Application
   DATABASE_URL: optional(anyUrl),
+  /** Public Reown project ID for browser-based Hedera WalletConnect checkout. */
+  WALLETCONNECT_PROJECT_ID: optional(z.string().min(1).max(128)),
+  /** Buyer account configured locally; treated as builder-controlled in revenue reporting. */
+  BUYER_ACCOUNT_ID: optional(hederaAccountId),
   /** Public HTTPS base URL of the deployed API, e.g. https://onlyagents.example.com */
   PUBLIC_BASE_URL: optional(httpsUrl),
   PORT: optional(z.string().regex(/^\d{2,5}$/, "must be a port number")),

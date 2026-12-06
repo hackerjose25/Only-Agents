@@ -3,7 +3,7 @@ import type { X402Gate, X402GateOutcome, X402PaidReceipt } from "@onlyagents/hed
 import { buildLedger, type Ledger, type LedgerOptions } from "./ledger.js";
 import { ASSET_SYMBOLS, parseAsset } from "./market/assets.js";
 import { DataSourceError, type MarketSources } from "./market/sources.js";
-import { renderPage, type PageContext } from "./page.js";
+import { renderHomePage, renderPage, type PageContext } from "./page.js";
 import { JobFailedError, type JobStore, type ResearchService } from "./research/job.js";
 import type { ApiResponse, Route } from "./server.js";
 
@@ -26,6 +26,10 @@ export interface AppDeps {
   /** Live ENS discovery of both agents, for display. */
   readonly discover: () => Promise<{ research: AgentRecords; data: AgentRecords }>;
   readonly page: Omit<PageContext, "assets">;
+  readonly checkoutAssets: {
+    readonly checkout: string;
+    readonly wallet: string;
+  };
 }
 
 function gateResponse(outcome: Exclude<X402GateOutcome, { kind: "paid" }>): ApiResponse {
@@ -73,8 +77,72 @@ export function createRoutes(deps: AppDeps): Route[] {
     {
       method: "GET",
       path: "/",
+      handle: () => Promise.resolve({ status: 200, html: renderHomePage() }),
+    },
+    {
+      method: "GET",
+      path: "/app",
       handle: () =>
-        Promise.resolve({ status: 200, html: renderPage({ ...deps.page, assets: ASSET_SYMBOLS }) }),
+        Promise.resolve({
+          status: 200,
+          headers: {
+            "content-security-policy": [
+              "default-src 'self'",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              "script-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://walletconnect.org https://walletconnect.com https://secure.walletconnect.com https://secure.walletconnect.org https://explorer-api.walletconnect.com https://tokens-data.1inch.io https://tokens.1inch.io https://ipfs.io https://cdn.zerion.io",
+              "font-src 'self' https://fonts.gstatic.com https://fonts.reown.com",
+              [
+                "connect-src 'self'",
+                deps.page.researchEndpointOrigin,
+                new URL(deps.page.mirrorNodeUrl).origin,
+                "https://rpc.walletconnect.com",
+                "https://rpc.walletconnect.org",
+                "https://explorer-api.walletconnect.com",
+                "https://relay.walletconnect.com",
+                "https://relay.walletconnect.org",
+                "wss://relay.walletconnect.com",
+                "wss://relay.walletconnect.org",
+                "https://pulse.walletconnect.com",
+                "https://pulse.walletconnect.org",
+                "https://api.web3modal.com",
+                "https://api.web3modal.org",
+                "https://keys.walletconnect.com",
+                "https://keys.walletconnect.org",
+                "https://notify.walletconnect.com",
+                "https://notify.walletconnect.org",
+                "https://echo.walletconnect.com",
+                "https://echo.walletconnect.org",
+                "https://push.walletconnect.com",
+                "https://push.walletconnect.org",
+                "wss://www.walletlink.org",
+                "https://cca-lite.coinbase.com",
+              ].join(" "),
+              "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org",
+            ].join("; "),
+          },
+          html: renderPage(deps.page),
+        }),
+    },
+    {
+      method: "GET",
+      path: "/assets/checkout.js",
+      handle: () =>
+        Promise.resolve({
+          status: 200,
+          headers: { "content-type": "text/javascript; charset=utf-8" },
+          text: deps.checkoutAssets.checkout,
+        }),
+    },
+    {
+      method: "GET",
+      path: "/assets/wallet.js",
+      handle: () =>
+        Promise.resolve({
+          status: 200,
+          headers: { "content-type": "text/javascript; charset=utf-8" },
+          text: deps.checkoutAssets.wallet,
+        }),
     },
     {
       method: "GET",

@@ -1,0 +1,30 @@
+{
+  "name": "@onlyagents/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/checkout.ts --bundle --platform=browser --format=esm --outfile=dist/checkout.js --external:./wallet.js --minify && esbuild src/wallet.ts --bundle --platform=browser --format=esm --outfile=dist/wallet.js --alias:@hiero-ledger/sdk=./node_modules/@hiero-ledger/sdk/lib/browser.js --minify",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hashgraph/hedera-wallet-connect": "2.1.3",
+    "@hiero-ledger/proto": "2.32.0",
+    "@hiero-ledger/sdk": "2.79.0",
+    "bn.js": "5.2.1",
+    "protobufjs": "8.6.6",
+    "@reown/appkit": "^1.8.10",
+    "@reown/appkit-controllers": "^1.8.10",
+    "@reown/walletkit": "^1.2.8",
+    "@walletconnect/modal": "^2.7.0",
+    "@walletconnect/sign-client": "^2.17.5",
+    "@walletconnect/types": "^2.17.5",
+    "@walletconnect/utils": "^2.17.5",
+    "@x402/core": "2.33.0",
+    "@x402/hedera": "2.33.0",
+    "ethers": "^6.13.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
